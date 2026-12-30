@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Validate syntax & pure-glyph constraints
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify JavaScript syntax & glyph purity
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("index.html", "utf8");
+            const m = html.match(/<script>([\s\S]*?)<\/script>/);
+            if (!m) throw new Error("Missing <script> block in index.html");
+            const js = m[1];
+            new Function(js);
+            const rampMatch = html.match(/const RAMP = "([^"]*)"/);
+            const stormMatch = html.match(/const STORM_CHARS = "([^"]*)"/);
+            if (!rampMatch || !stormMatch) throw new Error("Missing RAMP or STORM_CHARS");
+            if (/[A-Za-z]/.test(rampMatch[1]) || /[A-Za-z]/.test(stormMatch[1])) {
+              throw new Error("Disallowed alphabetic characters in glyph ramp");
+            }
+            const forbidden = [
+              "createRadialGradient",
+              "createLinearGradient",
+              "createPattern",
+              "quadraticCurveTo",
+              "ctx.stroke(",
+              "ctx.arc("
+            ];
+            const hits = forbidden.filter((f) => js.includes(f));
+            if (hits.length) {
+              throw new Error("Non-glyph canvas primitives found: " + hits.join(", "));
+            }
+            console.log("OK | bytes:", html.length, "| RAMP:", rampMatch[1], "| STORM:", stormMatch[1]);
+          '
