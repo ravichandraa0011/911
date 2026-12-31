@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.0] - 2026-12-31
+
+### Changed
+- **Authentic Ice-White / Sapphire-Blue 4-Point HD Matrix LED Headlights:** Replaced the cartoon red front headlights with real Porsche 992 GT3 RS xenon optics (`#ffffff` blinding core, `#8cd0ff` / `96,194,255` sapphire-ice halo and wide anamorphic flares) plus cool GT-Silver metallic shading (`pow(lum, 0.91)`). Crimson red is now reserved authentically for the rear full-width `r=54` LED lightbar, glowing ceramic brake rotors, peak redline shift lights, and the `911` badge.
+- **Titanium-Blue / Amber / White Exhaust Overrun Flames (`drawTitaniumFlame`):** Replaced flat red exhaust flares with real titanium Akrapovič-style overrun flames (`68,168,255` titanium-blue outer → `255,164,28` amber mid → `255,253,240` white core) and matching blue/amber spark trails in Acts 4A/4B and 4C.
+- **Removed Horror Effects in Favor of Viral Night-Tunnel Cinematography:** Removed jagged lightning bolts, hellfire ash, and red chromatic splits; replaced with clean high-velocity tunnel bokeh (`drawTunnelBokeh`), subtle silver-blue ignition echoes, and editorial sapphire/white glints cleanly positioned beneath `911` on the end-card.
+
+### Added
+- **GT3 RS Sport Plus Shift-Light Bar (`drawShiftLights`):** Pure-symbol top-center cluster shift lights (`| | |`) transitioning ice-blue → amber → flashing redline across Acts 4A/4B and 4C, rendered cleanly above the sky speed blades.
+- **Overhead Night-Tunnel Light Strobes (`drawOverheadTunnelLights`) & Multi-Color `---911>` Speed Blades:** Cool-white, xenon ice-blue, sodium amber, and carmine speed streaks whipping past the roofline alongside receding `1/z` tunnel ceiling ribs and brighter crimson `*` road-edge cat's-eyes in Act 4C.
+- **Dual-Voice Flat-6 `9,000 RPM` WebAudio Synth:** Added high-rev harmonic scream oscillator (`howlOsc` / `howlGain`) layered over the boxer-6 rumble for authentic Sport Plus tone (remains silent until user click/keypress).
+
 ## [3.0.0] - 2026-12-31
 
 ### Changed
