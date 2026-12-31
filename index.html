@@ -611,12 +611,12 @@
         }
       }
 
-      // Pure monochrome white/silver exhaust overrun flame jet (zero rainbow colors!)
+      // Fiery spark-colored exhaust flame jet (white-hot core -> gold-amber -> orange-red outer)
       function drawTitaniumFlame(x, y, colsHalf, power, alpha) {
         if (power <= 0.06 || alpha <= 0.03) return;
-        drawGlyphFlare(x, y, Math.round(colsHalf * 1.25), "145,145,145", power * alpha * 0.65);
-        drawGlyphFlare(x, y, Math.round(colsHalf * 0.85), "215,215,215", power * alpha * 0.86);
-        drawGlyphFlare(x, y, Math.round(colsHalf * 0.44), "255,255,255", power * alpha * 0.98);
+        drawGlyphFlare(x, y, Math.round(colsHalf * 1.25), "255,48,18", power * alpha * 0.72);
+        drawGlyphFlare(x, y, Math.round(colsHalf * 0.85), "255,168,32", power * alpha * 0.90);
+        drawGlyphFlare(x, y, Math.round(colsHalf * 0.44), "255,252,235", power * alpha * 0.98);
       }
 
       // Optional synthesized Flat-6 GT3 RS 9,000 RPM scream + PDK titanium overrun crackle (user-gesture only)
@@ -1004,15 +1004,15 @@
           ctx.globalAlpha = 1;
           drawTunnelBokeh(kIn * 0.65, simTime);
 
-          // Monochrome spinning wheel core sparks (pure white/silver — zero orange/yellow!)
+          // Red-hot carbon-ceramic brake rotor glow inside spinning wheels (where real heat lives!)
           if (runAmt > 0.08) {
             ctx.font = `700 ${fontSize * 1.15}px ${MONO}`;
             for (const wh of [WHEEL_F, WHEEL_R]) {
               const wcx = vw * 0.5 + (wh.cx * cellW - vw * 0.5) * pullScale + jx;
               const wcy = vh * 0.5 + (wh.cy * cellH - vh * 0.5) * pullScale + jy;
-              ctx.fillStyle = `rgba(255, 255, 255, ${(runAmt * (0.70 + rapPop * 0.28)).toFixed(2)})`;
+              ctx.fillStyle = `rgba(255, ${Math.floor(lerp(82, 22, overdrive))}, 18, ${(runAmt * (0.76 + rapPop * 0.24)).toFixed(2)})`;
               ctx.fillText("*", wcx, wcy);
-              ctx.fillStyle = `rgba(205, 205, 205, ${(runAmt * 0.60).toFixed(2)})`;
+              ctx.fillStyle = `rgba(255, 196, 82, ${(runAmt * 0.62).toFixed(2)})`;
               for (let s = 0; s < 4; s++) {
                 const ang = wheelAng + (s / 4) * Math.PI * 2;
                 ctx.fillText(s % 2 === 0 ? "9" : "1", wcx + Math.cos(ang) * wh.rx * 0.44 * cellW * pullScale, wcy + Math.sin(ang) * wh.ry * 0.44 * cellH * pullScale);
@@ -1056,15 +1056,16 @@
                 ctx.fillText(ch, px, py);
               }
             }
-            // Pure monochrome white/silver 911* exhaust sparks
+            // Fiery spark-colored 911* exhaust special-character bursts (white-yellow -> amber -> orange-red)
             for (let i = 0; i < SPARKS.length; i++) {
               const sp = SPARKS[i];
               const age = (sp.phase + roadDist * sp.spd * 0.32 + simTime * 0.14 * slowAmt) % 1;
               const px = vw * 0.5 + ((330 + age * (38 + shiftKick * 18)) * cellW - vw * 0.5) * pullScale + jx;
               const py = vh * 0.5 + ((74 + sp.dy * age * (1 + shiftKick * 0.5)) * cellH - vh * 0.5) * pullScale + jy;
               if (px > vw) continue;
-              const sv = Math.floor(lerp(255, 165, age));
-              ctx.fillStyle = `rgba(${sv},${sv},${sv},${((1 - age) * runAmt * 0.94).toFixed(2)})`;
+              const g = Math.floor(lerp(246, 38, age));
+              const b = Math.floor(lerp(185, 16, Math.min(1, age * 1.6)));
+              ctx.fillStyle = `rgba(255,${g},${b},${((1 - age) * runAmt * 0.98).toFixed(2)})`;
               ctx.fillText(sp.ch, px, py);
             }
             for (let i = 0; i < SPRAY.length; i++) {
@@ -1204,8 +1205,9 @@
             const side = i % 2 === 0 ? -1 : 1;
             const px = vpX + side * ((44 / COLS) * cw + age * vw * 0.12) + sp.dy * 5.5 * age + jx;
             const py = cy0 + (86 / ROWS) * ch + age * vh * 0.22;
-            const sv = Math.floor(lerp(255, 165, age));
-            ctx.fillStyle = `rgba(${sv},${sv},${sv},${((1 - age) * fadeOut * 0.96).toFixed(2)})`;
+            const g = Math.floor(lerp(248, 36, age));
+            const b = Math.floor(lerp(195, 16, Math.min(1, age * 1.6)));
+            ctx.fillStyle = `rgba(255,${g},${b},${((1 - age) * fadeOut * 0.98).toFixed(2)})`;
             ctx.fillText(sp.ch, px, py);
           }
         } else {

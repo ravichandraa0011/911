@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.1] - 2026-12-31
+
+### Changed
+- **Spark-Colored Exhaust Special Characters & Red-Hot Brake Rotors:** Kept the entire Leica Monochrom Noir canvas (bodywork, headlights, sky speed blades, tunnel strobes, bokeh, rain) strictly obsidian black + pure silver/white special characters & `911`, with Porsche red strictly where required (rear `r=54` LED lightbar, taillight trail, peak redline ticks, road cat's-eyes, glowing ceramic brake rotors, and `911` badge) and fiery **white-hot → gold-amber → orange-red** spark-colored characters (`*`, `!`, `9`, `1`, `^`) exclusively for exhaust flames and overrun sparks in Acts 4A/4B and 4C.
+
 ## [4.1.0] - 2026-12-31
 
 ### Changed
