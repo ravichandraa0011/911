@@ -59,9 +59,9 @@
       const AUTO_MS = 18000;
       const HOLD_SEC = 8.5;
 
-      // Heavy 911 DNA everywhere — strictly special chars + 9/1 (zero A-Z / a-z letters!)
+      // MAX 911 + GT3 RS aggression — strictly special chars + 9/1 (zero A-Z / a-z letters!)
       const RAMP = " .',:;-~=+<>!?/()[]19#%@";
-      const STORM_CHARS = "911911911/-=*<>#";
+      const STORM_CHARS = "911911911911!>=<*";
       const SEQ_911 = ["9", "1", "1"];
       const MONO = '"JetBrains Mono","Cascadia Code","SF Mono",Consolas,"Courier New",monospace';
 
@@ -268,11 +268,11 @@
               ch = "=";
             } else if (isRed) {
               ch = SEQ_911[(c + r) % 3];
-            } else if (lum >= 0.52) {
-              // Weave literal repeating '911' DNA straight across metallic hood/roof/fender highlights!
-              // Preserves 100% HD photographic shape via Bayer brightness modulation.
+            } else if (lum >= 0.36) {
+              // MAX '911' saturation across EVERY sculpted panel, crease, wheel & louver!
+              // Bayer 4×4 modulates luminance so the HD 360×120 Leica photo stays razor-sharp.
               const d = BAYER4[br + (c & 3)] * 0.04;
-              ch = (lum + d > 0.54) ? SEQ_911[(c + r * 2) % 3] : RAMP[clamp(Math.round(clamp(lum + d, 0, 1) * rLen), 1, rLen)];
+              ch = (lum + d > 0.37) ? SEQ_911[(c + r * 2) % 3] : RAMP[clamp(Math.round(clamp(lum + d, 0, 1) * rLen), 1, rLen)];
             } else {
               // 4×4 Bayer micro-dither across shadow/midtone contours = silky photorealistic 3D depth!
               const d = BAYER4[br + (c & 3)] * 0.042;
@@ -291,9 +291,9 @@
         }
 
         for (const [key, list] of buckets) {
-          if (key === "HR") octx.fillStyle = "#fff2f4";
-          else if (key === "R") octx.fillStyle = "#ff182c";
-          else if (key === "ICE") octx.fillStyle = "#e2f2ff";
+          if (key === "HR") octx.fillStyle = "#fff5f7";
+          else if (key === "R") octx.fillStyle = "#ff0a24";
+          else if (key === "ICE") octx.fillStyle = "#e8f5ff";
           else {
             // Sharp cold titanium GT3 RS shading
             const t = key / 255;
@@ -336,28 +336,28 @@
       for (let c = 0; c < 100; c++) SKYLINE.push(Math.floor(5 + seedRand(c * 17) * 12));
 
       const STREAKS = [];
-      for (let i = 0; i < 54; i++) {
-        const top = i < 32;
-        const y = top ? (0.04 + seedRand(i * 19) * 0.24) : (0.86 + seedRand(i * 23) * 0.11);
+      for (let i = 0; i < 82; i++) {
+        const top = i < 48;
+        const y = top ? (0.04 + seedRand(i * 19) * 0.24) : (0.85 + seedRand(i * 23) * 0.12);
         STREAKS.push({
           x: seedRand(i * 31), y,
-          len: 0.08 + seedRand(i * 41) * 0.18,
-          spd: 3.4 + seedRand(i * 53) * 5.8,
-          red: i % 3 === 0,
-          hero911: i % 2 === 0,
+          len: 0.10 + seedRand(i * 41) * 0.22,
+          spd: 4.4 + seedRand(i * 53) * 7.2,
+          red: i % 2 === 0,
+          hero911: i % 3 !== 0,
         });
       }
       const RAIN = [];
-      for (let i = 0; i < 64; i++) {
-        RAIN.push({ x: seedRand(i * 23), y: seedRand(i * 41), spd: 1.5 + seedRand(i * 61) * 2.0, bright: i % 4 === 0 });
+      for (let i = 0; i < 72; i++) {
+        RAIN.push({ x: seedRand(i * 23), y: seedRand(i * 41), spd: 1.8 + seedRand(i * 61) * 2.4, bright: i % 3 === 0 });
       }
       const SPARKS = [];
-      for (let i = 0; i < 42; i++) {
+      for (let i = 0; i < 68; i++) {
         SPARKS.push({
           phase: seedRand(i * 13 + 3),
-          dy: (seedRand(i * 29 + 1) - 0.5) * 5.2,
-          spd: 2.2 + seedRand(i * 37) * 3.0,
-          ch: i % 4 === 0 ? "*" : (i % 4 === 1 ? "9" : "1"),
+          dy: (seedRand(i * 29 + 1) - 0.5) * 8.2,
+          spd: 2.8 + seedRand(i * 37) * 3.8,
+          ch: i % 5 === 0 ? "!" : (i % 5 === 1 ? "*" : (i % 5 === 2 ? "9" : "1")),
         });
       }
       const SPRAY = [];
@@ -674,7 +674,7 @@
               }
               const tRaw = clamp((asmProg - pt.delay * 0.65) / 0.48, 0, 1);
               const e = easeOutCubic(tRaw);
-              const zScale = lerp(1.75, 1.0, e);
+              const zScale = lerp(2.55, 1.0, e);
               const sx = COLS * 0.5 + (pt.sx - COLS * 0.5) * zScale;
               const sy = ROWS * 0.5 + (pt.sy - ROWS * 0.5) * zScale;
               const gx = lerp(sx, pt.tx, e);
@@ -750,13 +750,17 @@
 
           const shiftKick = (
             Math.exp(-Math.pow((p - 0.51) / 0.008, 2)) +
-            Math.exp(-Math.pow((p - 0.58) / 0.008, 2)) * 1.2 +
-            Math.exp(-Math.pow((p - 0.65) / 0.008, 2)) * 1.4
+            Math.exp(-Math.pow((p - 0.58) / 0.008, 2)) * 1.25 +
+            Math.exp(-Math.pow((p - 0.65) / 0.008, 2)) * 1.5
           ) * runAmt;
-          const dramaZoom = Math.sin(clamp((p - 0.58) / 0.13, 0, 1) * Math.PI) * 0.10;
-          const jx = runAmt * Math.sin(simTime * 54) * (2.6 + overdrive * 2.2) * speedRamp + shiftKick * 12.0 + pxShift * 0.5;
-          const jy = runAmt * Math.sin(simTime * 44) * (1.0 + overdrive * 0.8) * speedRamp - shiftKick * 3.0 + pyShift * 0.5;
-          const pullScale = 1.0 + launchU * 0.035 + dramaZoom + shiftKick * 0.02;
+          // RAPPAPAPA rhythmic anti-lag exhaust pop-and-bang pulse!
+          const rapBeat = Math.pow(Math.max(0, Math.sin(timeSec * 21.0)), 6.0);
+          const rapPop = Math.max(rapBeat * (0.45 + overdrive * 0.55), Math.min(1, shiftKick)) * runAmt;
+
+          const dramaZoom = Math.sin(clamp((p - 0.58) / 0.13, 0, 1) * Math.PI) * 0.12;
+          const jx = runAmt * Math.sin(simTime * 68) * (3.2 + overdrive * 2.8) * speedRamp + shiftKick * 15.0 + rapPop * 6.0 + pxShift * 0.5;
+          const jy = runAmt * Math.sin(simTime * 54) * (1.2 + overdrive * 1.0) * speedRamp - shiftKick * 3.8 + pxShift * 0 + pyShift * 0.5;
+          const pullScale = 1.0 + launchU * 0.04 + dramaZoom + shiftKick * 0.025 + rapPop * 0.008;
 
           ctx.font = `400 ${fontSize}px ${MONO}`;
           ctx.textAlign = "center";
@@ -813,13 +817,15 @@
             }
           }
 
-          // Double aggressive motion-echo velocity afterimages on overdrive & upshifts!
-          const echo = (overdrive * 0.9 + shiftKick * 1.2) * kIn;
-          if (echo > 0.14) {
-            ctx.globalAlpha = Math.min(0.22, echo * 0.18);
+          // TRIPLE aggressive motion-echo velocity afterimages on overdrive, pops & upshifts!
+          const echo = (overdrive * 1.0 + shiftKick * 1.4 + rapPop * 0.8) * kIn;
+          if (echo > 0.12) {
+            ctx.globalAlpha = Math.min(0.24, echo * 0.18);
             ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx + cellW * 6, (vh - dh) * 0.5 + jy, dw, dh);
-            ctx.globalAlpha = Math.min(0.11, echo * 0.09);
-            ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx + cellW * 12, (vh - dh) * 0.5 + jy, dw, dh);
+            ctx.globalAlpha = Math.min(0.14, echo * 0.10);
+            ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx + cellW * 13, (vh - dh) * 0.5 + jy, dw, dh);
+            ctx.globalAlpha = Math.min(0.08, echo * 0.06);
+            ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx + cellW * 21, (vh - dh) * 0.5 + jy, dw, dh);
           }
 
           if (kIn < 1) {
@@ -830,10 +836,34 @@
           ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx, (vh - dh) * 0.5 + jy, dw, dh);
           ctx.globalAlpha = 1;
 
-          // Fierce nose Xenon flare + blazing blood-red 911 taillight trail
-          drawGlyphFlare(vw * 0.5 + (24 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (62 * cellH - vh * 0.5) * pullScale + jy, 30, "220,238,255", 0.58 * kIn);
-          drawGlyphFlare(vw * 0.5 + (336 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (58 * cellH - vh * 0.5) * pullScale + jy, 48, "255,24,44", 0.88 * kIn);
-          drawMidnightRain(kIn * 0.82, 0.65 + overdrive * 0.55);
+          // Glowing red-hot carbon-ceramic brake rotors inside spinning wheels!
+          if (runAmt > 0.08) {
+            ctx.font = `700 ${fontSize * 1.15}px ${MONO}`;
+            for (const wh of [WHEEL_F, WHEEL_R]) {
+              const wcx = vw * 0.5 + (wh.cx * cellW - vw * 0.5) * pullScale + jx;
+              const wcy = vh * 0.5 + (wh.cy * cellH - vh * 0.5) * pullScale + jy;
+              ctx.fillStyle = `rgba(255, ${Math.floor(lerp(95, 22, overdrive))}, 18, ${(runAmt * (0.68 + rapPop * 0.30)).toFixed(2)})`;
+              ctx.fillText("*", wcx, wcy);
+              ctx.fillStyle = `rgba(255, 190, 80, ${(runAmt * 0.55).toFixed(2)})`;
+              for (let s = 0; s < 4; s++) {
+                const ang = wheelAng + (s / 4) * Math.PI * 2;
+                ctx.fillText(s % 2 === 0 ? "9" : "1", wcx + Math.cos(ang) * wh.rx * 0.44 * cellW * pullScale, wcy + Math.sin(ang) * wh.ry * 0.44 * cellH * pullScale);
+              }
+            }
+          }
+
+          // Fierce nose Xenon flare + blazing electric crimson 911 taillight trail
+          drawGlyphFlare(vw * 0.5 + (24 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (62 * cellH - vh * 0.5) * pullScale + jy, 36, "220,242,255", 0.65 * kIn);
+          drawGlyphFlare(vw * 0.5 + (336 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (58 * cellH - vh * 0.5) * pullScale + jy, 64, "255,10,36", 0.94 * kIn);
+          drawMidnightRain(kIn * 0.88, 0.78 + overdrive * 0.65);
+
+          // RAPPAPAPA ANTI-LAG EXHAUST FLAME JET (blasts hot white -> gold -> crimson straight back!)
+          const exX = vw * 0.5 + (332 * cellW - vw * 0.5) * pullScale + jx;
+          const exY = vh * 0.5 + (75 * cellH - vh * 0.5) * pullScale + jy;
+          if (rapPop > 0.08) {
+            drawGlyphFlare(exX + cellW * 12, exY, Math.round(16 + rapPop * 24), "255,120,24", 0.92 * rapPop);
+            drawGlyphFlare(exX + cellW * 6, exY, Math.round(8 + rapPop * 14), "255,245,190", 0.96 * rapPop);
+          }
 
           // Aggressive ---911--> white & blood-red speed blades strictly in sky & far bottom
           if (runAmt > 0.04) {
@@ -960,22 +990,30 @@
           }
           ctx.globalAlpha = 1;
 
-          // Fierce laser-crimson '911' LED lightbar flare aligned to EXACT row 54!
-          drawGlyphFlare(vpX + jx, lightY, Math.round(126 * chaseZoom), "255,24,44", 0.88 * fadeOut);
-          if (slowAmt > 0.25) {
-            const scanX = vpX + Math.sin(timeSec * 3.8) * (76 / COLS) * cw;
-            drawGlyphFlare(scanX, lightY, 18, "255,238,242", slowAmt * 0.94 * fadeOut);
+          // Fierce electric-crimson '911' LED lightbar flare aligned to EXACT row 54!
+          const rapC = Math.pow(Math.max(0, Math.sin(timeSec * 22.0)), 6.0) * fadeOut;
+          drawGlyphFlare(vpX + jx, lightY, Math.round(168 * chaseZoom), "255,10,36", 0.96 * fadeOut);
+          if (slowAmt > 0.25 || rapC > 0.45) {
+            const scanX = vpX + Math.sin(timeSec * 4.5) * (76 / COLS) * cw;
+            drawGlyphFlare(scanX, lightY, 22, "255,242,246", Math.max(slowAmt, rapC) * 0.96 * fadeOut);
           }
-          drawMidnightRain(fadeOut * 0.72, 0.16);
+          drawMidnightRain(fadeOut * 0.80, 0.18);
 
-          // Furious twin exhaust flame & 911* ember bursts from the actual oval diffuser pipes
+          // TWIN RAPPAPAPA ANTI-LAG FLAME PLUMES BLASTING STRAIGHT OUT BOTH OVAL EXHAUST PIPES!
+          for (const side of [-1, 1]) {
+            const pipeX = vpX + side * (44 / COLS) * cw + jx;
+            const pipeY = cy0 + (86 / ROWS) * ch;
+            const jetLen = Math.round(12 + rapC * 26);
+            drawGlyphFlare(pipeX, pipeY, jetLen, "255,96,18", (0.58 + rapC * 0.42) * fadeOut);
+            drawGlyphFlare(pipeX, pipeY, Math.round(jetLen * 0.5), "255,244,185", (0.62 + rapC * 0.38) * fadeOut);
+          }
           for (let i = 0; i < SPARKS.length; i++) {
             const sp = SPARKS[i];
-            const age = (sp.phase + chaseDist * sp.spd * 0.38 + simTime * 0.12 * slowAmt) % 1;
+            const age = (sp.phase + chaseDist * sp.spd * 0.46 + simTime * 0.14 * slowAmt) % 1;
             const side = i % 2 === 0 ? -1 : 1;
-            const px = vpX + side * ((44 / COLS) * cw + age * vw * 0.045) + sp.dy * 3.2 * age + jx;
-            const py = cy0 + (86 / ROWS) * ch + age * vh * 0.13;
-            ctx.fillStyle = `rgba(255,${Math.floor(lerp(240, 24, age))},30,${((1 - age) * fadeOut * 0.92).toFixed(2)})`;
+            const px = vpX + side * ((44 / COLS) * cw + age * vw * 0.085) + sp.dy * 4.5 * age + jx;
+            const py = cy0 + (86 / ROWS) * ch + age * vh * 0.18;
+            ctx.fillStyle = `rgba(255,${Math.floor(lerp(248, 16, age))},24,${((1 - age) * fadeOut * 0.98).toFixed(2)})`;
             ctx.fillText(sp.ch, px, py);
           }
         } else {
