@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-31
+
+### Changed
+- **Blood-Red Demon PDLS Eyes (`#ff001e` outer, `#fff5f7` hot core):** Transformed front (`EYE_L`/`EYE_R`) and side-profile nose headlights into blazing crimson demon optics with piercing horizontal flares and gunmetal/blood-tinted silver body shading (`pow(lum, 0.90)`).
+- **Heavy `911` Saturation (`lum >= 0.30`):** Lowered `SEQ_911` luminance threshold across bodywork panels, creases, diffusers, and wheels while tightening `STORM_CHARS` to `"911911911911!>=<*#"`.
+
+### Added
+- **Pure-Glyph Crimson Lightning & Hellfire Ember Ash:** Added jagged pure-character lightning bolts (`drawLightningBolt`) across Acts 2, 4A/4B, 4C, and 5 plus `64` rising ember ash particles (`drawHellfireEmbers`).
+- **Chromatic Shockwave Splits:** Added offset split-channel glyph echoes on Act 2 eye snaps and Act 4A/4B overdrive/backfire pops.
+- **Twin 3-Layer Rear Afterburner Plumes & Overdrive Surge:** Added triple-layer flame jets (`#ff3c0c`, `#ff9b18`, `#fffad2`) blasting from both oval exhausts in Act 4C alongside a `210`-col electric-crimson `r=54` LED lightbar flare, `108` speed blades (`64` top / `44` bottom), `84` rain slashes, and `96` spark particles.
+- **Gesture-Unlocked Flat-6 `RAPPAPAPA` WebAudio Synth:** Optional synthesized boxer-6 rumble and backfire bangs (`unlockAudio`, `triggerBackfireBang`) that remain silent until the user clicks or presses a key (no autoplay).
+
 ## [2.2.0] - 2026-12-31
 
 ### Added
