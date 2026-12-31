@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-31
+
+### Changed
+- **Pure Leica Monochrom Noir Palette (Zero Extra Colors):** Stripped all blue, cyan, orange, amber, and yellow tints across the body shading, `---911>` speed blades, overhead tunnel light strobes, tunnel bokeh, exhaust overrun jets, exhaust sparks, shift lights, and wheel cores — leaving strictly obsidian black + pure silver/white special characters & `911`, with **one single surgical Porsche red accent** (`#ff1128`) reserved for the rear `r=54` LED lightbar, peak redline tick, road `911` dash accent, and the `911` finale badge.
+
 ## [4.0.1] - 2026-12-31
 
 ### Changed
