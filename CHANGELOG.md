@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-31
+
+### Added
+- **RAPPAPAPA Anti-Lag Exhaust Pop-and-Bang Engine (`rapBeat` / `rapPop`):** Rhythmic rapid-fire detonation jets erupting in hot white → amber → electric crimson `#ff0a24` directly from the side exhaust and both oval rear tailpipes, synced with chassis recoil shake and `68` `9`/`1`/`*`/`!` spark bursts.
+- **MAX `911` Body Saturation (`lum >= 0.36`):** Every sculpted panel, crease, louver, diffuser, mirror, and wheel spoke now weaves repeating `911` while keeping HD `360 × 120` Leica sharpness.
+- **Triple Velocity Echo Afterimages & Red-Hot Brake Rotors:** Three offset echo silhouettes trail behind the speeding 911 on overdrive/upshifts/pops, with glowing red-hot carbon-ceramic brake discs spinning inside both wheels.
+- **Overdrive Visual Surge:** `82` white & blood-red `---911>` speed blades, `72` diagonal `/` rain slashes, `2.55×` opening Z-depth `911` storm slam (`"911911911911!>=<*"`), and `168`-col electric-crimson `r=54` LED lightbar flare.
+
 ## [2.1.0] - 2026-12-31
 
 ### Added
