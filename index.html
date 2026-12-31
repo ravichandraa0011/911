@@ -47,11 +47,11 @@
       "use strict";
 
       /* ══════════════════════════════════════════════════════════════════
-       *  RAVICHANDRAA 911 — HD 360×120 Photorealistic Leica Micro-ASCII
-       *  - 43,200 native-DPI pure special-char + 9/1 cells (2.25× sharper!)
-       *  - 4×4 Bayer ordered micro-dither (zero horizontal zebra banding!)
-       *  - Pixel-verified Porsche LED lightbar (r=54) & PDLS quad domes
-       *  - Clean, clutter-free luxury commercial framing + 3 slow-mo beats
+       *  RAVICHANDRAA 911 — v3.0.0 DIABLO 911 (MONSTER GT3 RS ENGINE)
+       *  - HD 360×120 photorealistic Leica micro-ASCII (43,200 cells)
+       *  - Blood-red Demon PDLS eyes + chromatic split shockwaves
+       *  - Jagged crimson lightning arcs + hellfire ember storm
+       *  - Twin afterburner RAPPAPAPA anti-lag flames + optional WebAudio
        * ══════════════════════════════════════════════════════════════════ */
 
       const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -59,9 +59,9 @@
       const AUTO_MS = 18000;
       const HOLD_SEC = 8.5;
 
-      // MAX 911 + GT3 RS aggression — strictly special chars + 9/1 (zero A-Z / a-z letters!)
+      // DIABLO 911 ramp — strictly special chars + 9/1 (zero A-Z / a-z letters!)
       const RAMP = " .',:;-~=+<>!?/()[]19#%@";
-      const STORM_CHARS = "911911911911!>=<*";
+      const STORM_CHARS = "911911911911!>=<*#";
       const SEQ_911 = ["9", "1", "1"];
       const MONO = '"JetBrains Mono","Cascadia Code","SF Mono",Consolas,"Courier New",monospace';
 
@@ -250,39 +250,42 @@
               isRed = true;
             }
 
-            // Crisp ice-blue Xenon PDLS headlight tint on front & side nose
-            if (opts.frontXenon && lum > 0.52) {
+            // DEMON BLOOD-RED PDLS headlights on front & nose (predator stare!)
+            if (opts.frontXenon && lum > 0.44) {
               const dL = ((c - EYE_L.cx) / EYE_L.rx) ** 2 + ((r - EYE_L.cy) / EYE_L.ry) ** 2;
               const dR = ((c - EYE_R.cx) / EYE_R.rx) ** 2 + ((r - EYE_R.cy) / EYE_R.ry) ** 2;
-              if (dL < 1.35 || dR < 1.35) isIce = true;
-            } else if (opts.sideTail === "L" && c <= 52 && r >= 56 && r <= 69 && lum > 0.58) {
-              isIce = true;
-            } else if (opts.sideTail === "R" && c >= 308 && r >= 56 && r <= 69 && lum > 0.58) {
-              isIce = true;
+              if (dL < 1.38 || dR < 1.38) {
+                isRed = true;
+                if (lum > 0.86) isHotRed = true;
+              }
+            } else if (opts.sideTail === "L" && c <= 52 && r >= 56 && r <= 69 && lum > 0.50) {
+              isRed = true;
+              if (lum > 0.84) isHotRed = true;
+            } else if (opts.sideTail === "R" && c >= 308 && r >= 56 && r <= 69 && lum > 0.50) {
+              isRed = true;
+              if (lum > 0.84) isHotRed = true;
             }
 
             let ch;
             if (opts.finaleRed && isRed) {
               ch = SEQ_911[(c + r) % 3];
             } else if (isHotRed) {
-              ch = "=";
+              ch = "*";
             } else if (isRed) {
               ch = SEQ_911[(c + r) % 3];
-            } else if (lum >= 0.36) {
-              // MAX '911' saturation across EVERY sculpted panel, crease, wheel & louver!
-              // Bayer 4×4 modulates luminance so the HD 360×120 Leica photo stays razor-sharp.
+            } else if (lum >= 0.30) {
+              // BRUTAL '911' saturation across EVERY sculpted panel, crease, wheel & louver!
               const d = BAYER4[br + (c & 3)] * 0.04;
-              ch = (lum + d > 0.37) ? SEQ_911[(c + r * 2) % 3] : RAMP[clamp(Math.round(clamp(lum + d, 0, 1) * rLen), 1, rLen)];
+              ch = (lum + d > 0.31) ? SEQ_911[(c + r * 2) % 3] : RAMP[clamp(Math.round(clamp(lum + d, 0, 1) * rLen), 1, rLen)];
             } else {
-              // 4×4 Bayer micro-dither across shadow/midtone contours = silky photorealistic 3D depth!
               const d = BAYER4[br + (c & 3)] * 0.042;
               const idx = clamp(Math.round(clamp(lum + d, 0, 1) * rLen), 1, rLen);
               ch = RAMP[idx];
             }
 
-            // Aggressive Leica high-contrast tonal curve: obsidian void -> blazing GT-Silver ridges!
-            const shade = Math.pow(lum, 0.96);
-            const v = Math.min(255, Math.round(lerp(28, 255, shade)));
+            // Sinister high-contrast Leica steel curve: obsidian void -> blazing razor ridges!
+            const shade = Math.pow(lum, 0.90);
+            const v = Math.min(255, Math.round(lerp(24, 255, shade)));
             const key = isHotRed ? "HR" : (isRed ? "R" : (isIce ? "ICE" : (v & 0xf8)));
             let list = buckets.get(key);
             if (!list) { list = []; buckets.set(key, list); }
@@ -292,14 +295,14 @@
 
         for (const [key, list] of buckets) {
           if (key === "HR") octx.fillStyle = "#fff5f7";
-          else if (key === "R") octx.fillStyle = "#ff0a24";
+          else if (key === "R") octx.fillStyle = "#ff001e";
           else if (key === "ICE") octx.fillStyle = "#e8f5ff";
           else {
-            // Sharp cold titanium GT3 RS shading
+            // Sinister blood-tinted cold gunmetal shadows -> blazing razor titanium highlights
             const t = key / 255;
-            const cr = Math.round(lerp(key * 0.90, key, t));
-            const cg = Math.round(lerp(key * 0.95, key, t));
-            const cb = Math.min(255, Math.round(key * 1.04));
+            const cr = Math.min(255, Math.round(lerp(key * 0.92, key * 1.04, t)));
+            const cg = Math.round(lerp(key * 0.88, key, t * t));
+            const cb = Math.round(lerp(key * 0.96, key * 1.02, t));
             octx.fillStyle = `rgb(${cr},${cg},${cb})`;
           }
           for (let i = 0; i < list.length; i += 3) {
@@ -336,28 +339,37 @@
       for (let c = 0; c < 100; c++) SKYLINE.push(Math.floor(5 + seedRand(c * 17) * 12));
 
       const STREAKS = [];
-      for (let i = 0; i < 82; i++) {
-        const top = i < 48;
-        const y = top ? (0.04 + seedRand(i * 19) * 0.24) : (0.85 + seedRand(i * 23) * 0.12);
+      for (let i = 0; i < 108; i++) {
+        const top = i < 64;
+        const y = top ? (0.04 + seedRand(i * 19) * 0.25) : (0.84 + seedRand(i * 23) * 0.13);
         STREAKS.push({
           x: seedRand(i * 31), y,
-          len: 0.10 + seedRand(i * 41) * 0.22,
-          spd: 4.4 + seedRand(i * 53) * 7.2,
-          red: i % 2 === 0,
-          hero911: i % 3 !== 0,
+          len: 0.12 + seedRand(i * 41) * 0.26,
+          spd: 5.2 + seedRand(i * 53) * 8.4,
+          red: i % 3 !== 2,
+          hero911: i % 2 === 0,
         });
       }
       const RAIN = [];
-      for (let i = 0; i < 72; i++) {
-        RAIN.push({ x: seedRand(i * 23), y: seedRand(i * 41), spd: 1.8 + seedRand(i * 61) * 2.4, bright: i % 3 === 0 });
+      for (let i = 0; i < 84; i++) {
+        RAIN.push({ x: seedRand(i * 23), y: seedRand(i * 41), spd: 2.0 + seedRand(i * 61) * 2.8, bright: i % 3 === 0 });
       }
       const SPARKS = [];
-      for (let i = 0; i < 68; i++) {
+      for (let i = 0; i < 96; i++) {
         SPARKS.push({
           phase: seedRand(i * 13 + 3),
-          dy: (seedRand(i * 29 + 1) - 0.5) * 8.2,
-          spd: 2.8 + seedRand(i * 37) * 3.8,
-          ch: i % 5 === 0 ? "!" : (i % 5 === 1 ? "*" : (i % 5 === 2 ? "9" : "1")),
+          dy: (seedRand(i * 29 + 1) - 0.5) * 10.5,
+          spd: 3.2 + seedRand(i * 37) * 4.4,
+          ch: i % 5 === 0 ? "!" : (i % 5 === 1 ? "*" : (i % 5 === 2 ? "9" : (i % 5 === 3 ? "1" : "^"))),
+        });
+      }
+      const EMBERS = [];
+      for (let i = 0; i < 64; i++) {
+        EMBERS.push({
+          x: seedRand(i * 37 + 9), y: seedRand(i * 43 + 5),
+          spdX: (seedRand(i * 19) - 0.5) * 0.09,
+          spdY: -0.09 - seedRand(i * 67) * 0.16,
+          ch: i % 4 === 0 ? "9" : (i % 4 === 1 ? "1" : (i % 4 === 2 ? "*" : "^")),
         });
       }
       const SPRAY = [];
@@ -461,8 +473,8 @@
       window.addEventListener("wheel", () => { if (autoActive) stopAuto(); }, { passive: true });
       window.addEventListener("touchmove", () => { if (autoActive) stopAuto(); }, { passive: true });
       window.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowDown") { e.preventDefault(); if (autoActive) stopAuto(); downHeld = true; }
-        else if (e.key === "ArrowUp") { e.preventDefault(); if (autoActive) stopAuto(); upHeld = true; }
+        if (e.key === "ArrowDown") { e.preventDefault(); unlockAudio(); if (autoActive) stopAuto(); downHeld = true; }
+        else if (e.key === "ArrowUp") { e.preventDefault(); unlockAudio(); if (autoActive) stopAuto(); upHeld = true; }
       });
       window.addEventListener("keyup", (e) => {
         if (e.key === "ArrowDown") downHeld = false;
@@ -473,7 +485,7 @@
         pointerX = (e.clientX / Math.max(1, vw) - 0.5) * 2;
         pointerY = (e.clientY / Math.max(1, vh) - 0.5) * 2;
       }, { passive: true });
-      document.getElementById("stage").addEventListener("click", () => { manualBlink = 0.44; });
+      document.getElementById("stage").addEventListener("click", () => { unlockAudio(); manualBlink = 0.44; });
 
       function eyeOpenFactor(p, t) {
         if (manualBlink > 0) {
@@ -528,6 +540,92 @@
           }
           ctx.restore();
         }
+      }
+
+      // Pure-glyph jagged lightning arc (evil crimson/white fork tearing through sky)
+      function drawLightningBolt(xStart, yStart, yEnd, seed, alpha, rgb = "255,20,44") {
+        if (alpha <= 0.05 || reducedMotion) return;
+        ctx.font = `700 ${fontSize * 1.15}px ${MONO}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        let x = xStart;
+        const steps = 16;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const y = lerp(yStart, yEnd, t);
+          const jag = (Math.sin(seed * 17.3 + i * 5.7) * 2.8 + Math.cos(seed * 9.1 + i * 11.3) * 1.8) * cellW;
+          x += jag;
+          const hot = i % 3 === 0;
+          ctx.fillStyle = hot
+            ? `rgba(255,245,248,${Math.min(1, alpha).toFixed(2)})`
+            : `rgba(${rgb},${Math.min(1, alpha * 0.92).toFixed(2)})`;
+          ctx.fillText(hot ? "*" : (i % 2 === 0 ? "/" : "\\"), x, y);
+          if (i % 5 === 2 && i < steps - 2) {
+            ctx.fillStyle = `rgba(${rgb},${(alpha * 0.58).toFixed(2)})`;
+            ctx.fillText(i % 2 === 0 ? "9" : "1", x + (i % 4 === 0 ? cellW * 2.4 : -cellW * 2.4), y + cellH * 1.6);
+          }
+        }
+      }
+
+      // Rising hellfire ember ash drifting across the dark void
+      function drawHellfireEmbers(alpha, tClock) {
+        if (alpha <= 0.04 || reducedMotion) return;
+        ctx.font = `700 ${fontSize}px ${MONO}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < EMBERS.length; i++) {
+          const em = EMBERS[i];
+          const px = (((em.x + tClock * em.spdX) % 1) + 1) % 1 * vw;
+          const py = (((em.y + tClock * em.spdY) % 1) + 1) % 1 * vh;
+          const flk = 0.45 + 0.55 * Math.sin(tClock * 9 + i * 1.3);
+          const hot = i % 5 === 0;
+          ctx.fillStyle = hot
+            ? `rgba(255,215,85,${(alpha * flk * 0.85).toFixed(2)})`
+            : `rgba(255,16,38,${(alpha * flk * 0.72).toFixed(2)})`;
+          ctx.fillText(em.ch, px, py);
+        }
+      }
+
+      // Optional synthesized Flat-6 GT3 RS rumble + RAPPAPAPA backfire pop (unlocks ONLY on user gesture)
+      let audioCtx = null, engineOsc = null, engineGain = null, lastPopTime = 0;
+      function unlockAudio() {
+        try {
+          if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+          engineOsc = audioCtx.createOscillator();
+          const sub = audioCtx.createOscillator();
+          const filt = audioCtx.createBiquadFilter();
+          engineGain = audioCtx.createGain();
+          engineOsc.type = "sawtooth";
+          sub.type = "triangle";
+          engineOsc.frequency.value = 54;
+          sub.frequency.value = 27;
+          filt.type = "lowpass";
+          filt.frequency.value = 220;
+          engineGain.gain.value = 0.0;
+          engineOsc.connect(filt); sub.connect(filt); filt.connect(engineGain); engineGain.connect(audioCtx.destination);
+          engineOsc.start(); sub.start();
+        } catch (_) {}
+      }
+      function triggerBackfireBang(intensity) {
+        if (!audioCtx || audioCtx.state !== "running" || timeSec - lastPopTime < 0.07) return;
+        lastPopTime = timeSec;
+        try {
+          const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.065), audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.25));
+          const src = audioCtx.createBufferSource();
+          const flt = audioCtx.createBiquadFilter();
+          const gn = audioCtx.createGain();
+          src.buffer = buf;
+          flt.type = "bandpass";
+          flt.frequency.value = 280 + Math.random() * 260;
+          gn.gain.value = Math.min(0.22, intensity * 0.16);
+          src.connect(flt); flt.connect(gn); gn.connect(audioCtx.destination);
+          src.start();
+        } catch (_) {}
       }
 
       // Razor-sharp aggressive '911' horizontal lens flare
@@ -634,6 +732,12 @@
           ? clamp(lerp(0.32, 0.98, (p - 0.44) / 0.30) - shiftDip + slowAmt * 0.18 + Math.sin(timeSec * 18) * 0.015, 0.18, 1.0)
           : 0);
 
+        if (engineOsc && engineGain && audioCtx && audioCtx.state === "running") {
+          const active = (p > 0.08 && p < 0.92 && (autoActive || downHeld || upHeld));
+          engineOsc.frequency.setTargetAtTime(48 + rpmPct * 165, audioCtx.currentTime, 0.04);
+          engineGain.gain.setTargetAtTime(active ? (0.045 + rpmPct * 0.065) : 0.0, audioCtx.currentTime, 0.06);
+        }
+
         const eyeOpen = eyeOpenFactor(p, timeSec);
         const pxShift = -smoothPX * 14;
         const pyShift = -smoothPY * 8;
@@ -685,19 +789,33 @@
             }
           }
         } else if (p < 0.22) {
-          // ── Act 2: Photorealistic Front 911 GT3 Close-Up Pull-Back & Ice-Blue PDLS Blink ──
+          // ── Act 2: BLOOD-RED DEMON PDLS STARE PULL-BACK + HORROR CHROMATIC SPLIT ──
           const pullU = clamp((p - 0.14) / 0.08, 0, 1);
-          const zoom = lerp(1.42, 1.00, easeOutCubic(pullU));
+          const zoom = lerp(1.56, 1.00, easeOutCubic(pullU));
           const dw = vw * zoom, dh = vh * zoom;
+          const snapPulse = Math.exp(-Math.pow((p - 0.148) / 0.009, 2)) + Math.exp(-Math.pow((p - 0.190) / 0.009, 2));
+          if (snapPulse > 0.2) {
+            ctx.globalAlpha = 0.34 * snapPulse;
+            ctx.drawImage(turnImages[0], (vw - dw) * 0.5 + pxShift - cellW * 6, (vh - dh) * 0.5 + pyShift, dw, dh);
+            ctx.globalAlpha = 0.22 * snapPulse;
+            ctx.drawImage(turnImages[0], (vw - dw) * 0.5 + pxShift + cellW * 6, (vh - dh) * 0.5 + pyShift, dw, dh);
+          }
+          ctx.globalAlpha = 1;
           ctx.drawImage(turnImages[0], (vw - dw) * 0.5 + pxShift, (vh - dh) * 0.5 + pyShift, dw, dh);
+          drawHellfireEmbers(0.75, timeSec);
 
-          if (eyeOpen > 0.35) {
-            const bA = (eyeOpen - 0.35) / 0.65;
+          if (eyeOpen > 0.30) {
+            const bA = (eyeOpen - 0.30) / 0.70;
             for (const eye of [EYE_L, EYE_R]) {
               const ex = vw * 0.5 + (eye.cx * cellW - vw * 0.5) * zoom + pxShift;
               const ey = vh * 0.5 + (eye.cy * cellH - vh * 0.5) * zoom + pyShift;
-              drawGlyphFlare(ex, ey, 34, "218,238,255", 0.55 * bA);
+              drawGlyphFlare(ex, ey, 56, "255,0,30", 0.96 * bA);
+              drawGlyphFlare(ex, ey, 18, "255,235,238", 0.88 * bA);
             }
+          }
+          if (Math.sin(timeSec * 19.0) > 0.72 || snapPulse > 0.3) {
+            drawLightningBolt(vw * 0.16, cellH * 3, vh * 0.42, Math.floor(timeSec * 14), 0.78);
+            drawLightningBolt(vw * 0.84, cellH * 3, vh * 0.42, Math.floor(timeSec * 14) + 5, 0.78);
           }
           drawEyelidBlink(eyeOpen, zoom, pxShift, pyShift);
         } else if (p < 0.44) {
@@ -817,15 +935,16 @@
             }
           }
 
-          // TRIPLE aggressive motion-echo velocity afterimages on overdrive, pops & upshifts!
-          const echo = (overdrive * 1.0 + shiftKick * 1.4 + rapPop * 0.8) * kIn;
+          // TRIPLE aggressive motion-echo + chromatic shockwave split on overdrive, pops & upshifts!
+          const echo = (overdrive * 1.0 + shiftKick * 1.5 + rapPop * 1.1) * kIn;
+          if (rapPop > 0.55 && (autoActive || downHeld)) triggerBackfireBang(rapPop);
           if (echo > 0.12) {
-            ctx.globalAlpha = Math.min(0.24, echo * 0.18);
-            ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx + cellW * 6, (vh - dh) * 0.5 + jy, dw, dh);
-            ctx.globalAlpha = Math.min(0.14, echo * 0.10);
-            ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx + cellW * 13, (vh - dh) * 0.5 + jy, dw, dh);
-            ctx.globalAlpha = Math.min(0.08, echo * 0.06);
-            ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx + cellW * 21, (vh - dh) * 0.5 + jy, dw, dh);
+            ctx.globalAlpha = Math.min(0.28, echo * 0.20);
+            ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx + cellW * 7, (vh - dh) * 0.5 + jy, dw, dh);
+            ctx.globalAlpha = Math.min(0.18, echo * 0.12);
+            ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx + cellW * 15, (vh - dh) * 0.5 + jy, dw, dh);
+            ctx.globalAlpha = Math.min(0.10, echo * 0.08);
+            ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx - cellW * 4, (vh - dh) * 0.5 + jy, dw, dh);
           }
 
           if (kIn < 1) {
@@ -835,6 +954,11 @@
           ctx.globalAlpha = kIn;
           ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx, (vh - dh) * 0.5 + jy, dw, dh);
           ctx.globalAlpha = 1;
+          drawHellfireEmbers(kIn * 0.85, simTime);
+          if (rapPop > 0.48 || Math.sin(timeSec * 15.0) > 0.82) {
+            drawLightningBolt(vw * 0.22, cellH * 2, vh * 0.34, Math.floor(timeSec * 12), 0.72 * kIn);
+            drawLightningBolt(vw * 0.78, cellH * 2, vh * 0.36, Math.floor(timeSec * 12) + 9, 0.72 * kIn);
+          }
 
           // Glowing red-hot carbon-ceramic brake rotors inside spinning wheels!
           if (runAmt > 0.08) {
@@ -992,28 +1116,35 @@
 
           // Fierce electric-crimson '911' LED lightbar flare aligned to EXACT row 54!
           const rapC = Math.pow(Math.max(0, Math.sin(timeSec * 22.0)), 6.0) * fadeOut;
-          drawGlyphFlare(vpX + jx, lightY, Math.round(168 * chaseZoom), "255,10,36", 0.96 * fadeOut);
-          if (slowAmt > 0.25 || rapC > 0.45) {
-            const scanX = vpX + Math.sin(timeSec * 4.5) * (76 / COLS) * cw;
-            drawGlyphFlare(scanX, lightY, 22, "255,242,246", Math.max(slowAmt, rapC) * 0.96 * fadeOut);
+          if (rapC > 0.55 && (autoActive || downHeld)) triggerBackfireBang(rapC);
+          drawHellfireEmbers(fadeOut * 0.92, simTime);
+          if (rapC > 0.35 || Math.sin(timeSec * 13.0) > 0.72) {
+            drawLightningBolt(vw * 0.13, cellH * 3, vh * 0.54, Math.floor(timeSec * 14), 0.86 * fadeOut);
+            drawLightningBolt(vw * 0.87, cellH * 3, vh * 0.54, Math.floor(timeSec * 14) + 7, 0.86 * fadeOut);
           }
-          drawMidnightRain(fadeOut * 0.80, 0.18);
+          drawGlyphFlare(vpX + jx, lightY, Math.round(210 * chaseZoom), "255,0,30", 1.0 * fadeOut);
+          if (slowAmt > 0.25 || rapC > 0.40) {
+            const scanX = vpX + Math.sin(timeSec * 5.2) * (80 / COLS) * cw;
+            drawGlyphFlare(scanX, lightY, 26, "255,245,248", Math.max(slowAmt, rapC) * 1.0 * fadeOut);
+          }
+          drawMidnightRain(fadeOut * 0.88, 0.22);
 
-          // TWIN RAPPAPAPA ANTI-LAG FLAME PLUMES BLASTING STRAIGHT OUT BOTH OVAL EXHAUST PIPES!
+          // TWIN MONSTER AFTERBURNER FLAME PLUMES BLASTING OUT BOTH OVAL EXHAUST PIPES!
           for (const side of [-1, 1]) {
             const pipeX = vpX + side * (44 / COLS) * cw + jx;
             const pipeY = cy0 + (86 / ROWS) * ch;
-            const jetLen = Math.round(12 + rapC * 26);
-            drawGlyphFlare(pipeX, pipeY, jetLen, "255,96,18", (0.58 + rapC * 0.42) * fadeOut);
-            drawGlyphFlare(pipeX, pipeY, Math.round(jetLen * 0.5), "255,244,185", (0.62 + rapC * 0.38) * fadeOut);
+            const jetLen = Math.round(22 + rapC * 38);
+            drawGlyphFlare(pipeX, pipeY, jetLen, "255,60,12", (0.78 + rapC * 0.22) * fadeOut);
+            drawGlyphFlare(pipeX, pipeY + cellH * 1.1, Math.round(jetLen * 0.72), "255,155,24", (0.72 + rapC * 0.28) * fadeOut);
+            drawGlyphFlare(pipeX, pipeY, Math.round(jetLen * 0.45), "255,250,210", (0.85 + rapC * 0.15) * fadeOut);
           }
           for (let i = 0; i < SPARKS.length; i++) {
             const sp = SPARKS[i];
-            const age = (sp.phase + chaseDist * sp.spd * 0.46 + simTime * 0.14 * slowAmt) % 1;
+            const age = (sp.phase + chaseDist * sp.spd * 0.52 + simTime * 0.14 * slowAmt) % 1;
             const side = i % 2 === 0 ? -1 : 1;
-            const px = vpX + side * ((44 / COLS) * cw + age * vw * 0.085) + sp.dy * 4.5 * age + jx;
-            const py = cy0 + (86 / ROWS) * ch + age * vh * 0.18;
-            ctx.fillStyle = `rgba(255,${Math.floor(lerp(248, 16, age))},24,${((1 - age) * fadeOut * 0.98).toFixed(2)})`;
+            const px = vpX + side * ((44 / COLS) * cw + age * vw * 0.12) + sp.dy * 5.5 * age + jx;
+            const py = cy0 + (86 / ROWS) * ch + age * vh * 0.22;
+            ctx.fillStyle = `rgba(255,${Math.floor(lerp(252, 8, age))},18,${((1 - age) * fadeOut * 1.0).toFixed(2)})`;
             ctx.fillText(sp.ch, px, py);
           }
         } else {
@@ -1044,8 +1175,14 @@
               ctx.fillText(d.ch, dx, dy);
             }
           }
-          const glintX = vw * (0.30 + ((timeSec * 0.22) % 1) * 0.40);
-          drawGlyphFlare(glintX, vh * 0.57, 34, "255,38,54", 0.56 * k);
+          drawHellfireEmbers(k * 0.88, timeSec);
+          if (Math.sin(timeSec * 14.0) > 0.72) {
+            drawLightningBolt(vw * 0.10, cellH * 2, vh * 0.48, Math.floor(timeSec * 12), 0.78 * k);
+            drawLightningBolt(vw * 0.90, cellH * 2, vh * 0.48, Math.floor(timeSec * 12) + 3, 0.78 * k);
+          }
+          const glintX = vw * (0.28 + ((timeSec * 0.28) % 1) * 0.44);
+          drawGlyphFlare(glintX, vh * 0.57, 48, "255,0,30", 0.82 * k);
+          drawGlyphFlare(vw - glintX, vh * 0.57, 24, "255,235,238", 0.56 * k);
         }
 
         drawMinimalFrame(p, slowAmt, rpmPct);
