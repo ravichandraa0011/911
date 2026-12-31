@@ -194,45 +194,76 @@
 
         const buckets = new Map();
         const rowLimit = opts.maxRow !== undefined ? opts.maxRow : ROWS;
+        const cMin = opts.colMin !== undefined ? opts.colMin : 0;
+        const cMax = opts.colMax !== undefined ? opts.colMax : COLS - 1;
         for (let r = 0; r < rowLimit; r++) {
           const py = (r + 0.5) * cellH;
           const rowOff = r * COLS;
           for (let c = 0; c < COLS; c++) {
+            // Surgical studio-floor wing trim (eliminates horizontal haze wings past widebody tires!)
+            if (r >= (opts.wingRow ?? 999) && (c < cMin || c > cMax)) continue;
             const i = rowOff + c;
             const u8 = lumArr[i];
             const minCut = opts.roadMask ? 28 : 8;
             if (u8 < minCut) continue;
             const lum = u8 / 255;
 
-            let isRed = false;
+            let isRed = false, isHotRed = false, isIce = false;
             if (opts.rearBar === "R") {
               if ((r >= 29 && r <= 32 && c >= 25 && c <= 165 && lum > 0.68) ||
-                  (r >= 31 && r <= 34 && c >= 156 && c <= 190 && lum > 0.76)) isRed = true;
+                  (r >= 31 && r <= 34 && c >= 156 && c <= 190 && lum > 0.76)) {
+                isRed = true;
+                if (lum > 0.88) isHotRed = true;
+              }
             } else if (opts.rearBar === "L") {
               const mc = COLS - 1 - c;
               if ((r >= 29 && r <= 32 && mc >= 25 && mc <= 165 && lum > 0.68) ||
-                  (r >= 31 && r <= 34 && mc >= 156 && mc <= 190 && lum > 0.76)) isRed = true;
+                  (r >= 31 && r <= 34 && mc >= 156 && mc <= 190 && lum > 0.76)) {
+                isRed = true;
+                if (lum > 0.88) isHotRed = true;
+              }
             } else if (opts.rearBar === "C") {
-              if (r >= 31 && r <= 33 && c >= 58 && c <= 182 && lum > 0.64) isRed = true;
+              if (r >= 31 && r <= 34 && c >= 56 && c <= 184 && lum > 0.52) {
+                isRed = true;
+                if (lum > 0.84) isHotRed = true;
+              }
             } else if (opts.sideTail === "L") {
-              if (c >= 205 && c <= 228 && r >= 38 && r <= 41 && lum > 0.34) isRed = true;
+              if (c >= 205 && c <= 228 && r >= 38 && r <= 41 && lum > 0.34) {
+                isRed = true;
+                if (lum > 0.78) isHotRed = true;
+              }
             } else if (opts.sideTail === "R") {
-              if (c >= 12 && c <= 35 && r >= 38 && r <= 41 && lum > 0.34) isRed = true;
+              if (c >= 12 && c <= 35 && r >= 38 && r <= 41 && lum > 0.34) {
+                isRed = true;
+                if (lum > 0.78) isHotRed = true;
+              }
             } else if (opts.finaleRed && R_FINALE[i]) {
               isRed = true;
             }
 
+            // Ice-blue Xenon PDLS headlight tint on 0° dead-front & side nose headlight
+            if (opts.frontXenon && lum > 0.58) {
+              const dL = ((c - EYE_L.cx) / EYE_L.rx) ** 2 + ((r - EYE_L.cy) / EYE_L.ry) ** 2;
+              const dR = ((c - EYE_R.cx) / EYE_R.rx) ** 2 + ((r - EYE_R.cy) / EYE_R.ry) ** 2;
+              if (dL < 1.15 || dR < 1.15) isIce = true;
+            } else if (opts.sideTail === "L" && c <= 34 && r >= 38 && r <= 46 && lum > 0.62) {
+              isIce = true;
+            } else if (opts.sideTail === "R" && c >= 206 && r >= 38 && r <= 46 && lum > 0.62) {
+              isIce = true;
+            }
+
             let ch;
             if (isRed && (opts.rearBar || opts.finaleRed)) {
-              ch = (c % 2 === 0) ? "9" : "1";
+              ch = isHotRed ? "*" : (c % 2 === 0 ? "9" : "1");
             } else {
               const gi = Math.min(RAMP.length - 1, Math.max(1, Math.floor(lum * RAMP.length)));
               ch = RAMP[gi];
               if (lum > 0.84 && ((c * 5 + r * 3) % 9 === 0)) ch = ((c + r) & 1) ? "9" : "1";
             }
 
-            const v = Math.min(255, Math.round(lerp(92, 255, lum)));
-            const key = isRed ? "R" : (v & 0xf8);
+            // True Porsche GT-Silver metallic color-temperature ramp (cool slate shadow -> titanium specular)
+            const v = Math.min(255, Math.round(lerp(74, 255, lum)));
+            const key = isHotRed ? "HR" : (isRed ? "R" : (isIce ? "ICE" : (v & 0xf8)));
             let list = buckets.get(key);
             if (!list) { list = []; buckets.set(key, list); }
             list.push(ch, (c + 0.5) * cellW, py);
@@ -240,7 +271,17 @@
         }
 
         for (const [key, list] of buckets) {
-          octx.fillStyle = key === "R" ? "#ff2638" : `rgb(${key},${key},${key})`;
+          if (key === "HR") octx.fillStyle = "#fff0f2";
+          else if (key === "R") octx.fillStyle = "#ff2638";
+          else if (key === "ICE") octx.fillStyle = "#d8eeff";
+          else {
+            // GT-Silver cool metallic 3D shading (slate shadows -> silver midtones -> crisp white highlights)
+            const t = key / 255;
+            const cr = Math.round(lerp(key * 0.82, key, t * t));
+            const cg = Math.round(lerp(key * 0.90, key, t * t));
+            const cb = Math.min(255, Math.round(key * (1.06 - t * 0.04)));
+            octx.fillStyle = `rgb(${cr},${cg},${cb})`;
+          }
           for (let i = 0; i < list.length; i += 3) {
             octx.fillText(list[i], list[i + 1], list[i + 2]);
           }
@@ -350,19 +391,19 @@
         fontSize = Math.max(4.0, Math.min(cellH * 1.04, cellW * 1.72));
 
         turnImages = [
-          bakeFrame(L_FRONT),                                            // 0: 0°   Dead Front
-          bakeFrame(L_FRONT34),                                          // 1: 45°  Front-Left 3/4
-          bakeFrame(L_SIDE,   { sideTail: "L" }),                        // 2: 90°  Left Side
-          bakeFrame(L_REAR34_L, { rearBar: "L", rearGlow: "left" }),     // 3: 135° Rear-Left 3/4
-          bakeFrame(L_REAR180,  { rearBar: "C", rearGlow: "center" }),   // 4: 180° Dead Rear
-          bakeFrame(L_REAR34,   { rearBar: "R", rearGlow: "right" }),    // 5: 225° Rear-Right 3/4
-          bakeFrame(L_SIDE_R,   { sideTail: "R" }),                      // 6: 270° Right Side
-          bakeFrame(L_FRONT34_R),                                        // 7: 315° Front-Right 3/4
+          bakeFrame(L_FRONT,    { frontXenon: true }),                                        // 0: 0°   Dead Front
+          bakeFrame(L_FRONT34),                                                               // 1: 45°  Front-Left 3/4
+          bakeFrame(L_SIDE,     { sideTail: "L" }),                                           // 2: 90°  Left Side
+          bakeFrame(L_REAR34_L, { rearBar: "L" }),                                            // 3: 135° Rear-Left 3/4
+          bakeFrame(L_REAR180,  { rearBar: "C", wingRow: 55, colMin: 50, colMax: 189 }),      // 4: 180° Dead Rear (clean widebody!)
+          bakeFrame(L_REAR34,   { rearBar: "R" }),                                            // 5: 225° Rear-Right 3/4
+          bakeFrame(L_SIDE_R,   { sideTail: "R" }),                                           // 6: 270° Right Side
+          bakeFrame(L_FRONT34_R),                                                             // 7: 315° Front-Right 3/4
         ];
-        // Transparent road-cutout frames with exact floor-row crop (ZERO floating studio-floor rectangle!)
+        // Transparent road-cutout frames with exact floor-row + side-wing crop (ZERO flat studio-floor wings!)
         imgSideRoad    = bakeFrame(L_SIDE,     { sideTail: "L", transparentBg: true, roadMask: true, maxRow: 63 });
         imgRear34LRoad = bakeFrame(L_REAR34_L, { rearBar: "L",  transparentBg: true, roadMask: true, maxRow: 66 });
-        imgRear180Road = bakeFrame(L_REAR180,  { rearBar: "C",  transparentBg: true, roadMask: true, maxRow: 64 });
+        imgRear180Road = bakeFrame(L_REAR180,  { rearBar: "C",  transparentBg: true, roadMask: true, maxRow: 64, wingRow: 55, colMin: 50, colMax: 189 });
         imgFinale      = bakeFrame(L_FINALE,   { finaleRed: true, transparentBg: true });
       }
       window.addEventListener("resize", resize);
@@ -556,13 +597,13 @@
           }
         }
 
-        // Bullet-time symmetrical slow-mo marker ticks along top center (zero text!)
+        // Bullet-time symmetrical slow-mo marker ticks along top center (clear of roof curve, zero text!)
         if (slowAmt > 0.15) {
-          const spread = Math.round(lerp(4, 18, slowAmt));
+          const spread = Math.round(lerp(8, 22, slowAmt));
           ctx.fillStyle = `rgba(255, 48, 64, ${(slowAmt * 0.85).toFixed(2)})`;
           for (let k = 1; k <= 3; k++) {
-            ctx.fillText(k === 1 ? "*" : "=", (120 - spread - k * 2) * cellW, 3.6 * cellH);
-            ctx.fillText(k === 1 ? "*" : "=", (120 + spread + k * 2) * cellW, 3.6 * cellH);
+            ctx.fillText(k === 1 ? "*" : "=", (120 - spread - k * 2) * cellW, 3.0 * cellH);
+            ctx.fillText(k === 1 ? "*" : "=", (120 + spread + k * 2) * cellW, 3.0 * cellH);
           }
         }
 
@@ -714,12 +755,17 @@
                 ctx.fillText(pt.sCh, (pt.sx + 0.5) * cellW, (pt.sy + 0.5) * cellH);
                 continue;
               }
+              // True 3D Z-depth warp-tunnel flight converging onto the GT-Silver Front 911!
               const tRaw = clamp((asmProg - pt.delay * 0.65) / 0.48, 0, 1);
               const e = easeOutCubic(tRaw);
-              const gx = lerp(pt.sx, pt.tx, e);
-              const gy = lerp(pt.sy, pt.ty, e);
-              const v = Math.min(255, Math.round(lerp(180, lerp(96, 255, pt.lum), e)));
-              ctx.fillStyle = `rgb(${v},${v},${v})`;
+              const zScale = lerp(1.85, 1.0, e);
+              const sx = COLS * 0.5 + (pt.sx - COLS * 0.5) * zScale;
+              const sy = ROWS * 0.5 + (pt.sy - ROWS * 0.5) * zScale;
+              const gx = lerp(sx, pt.tx, e);
+              const gy = lerp(sy, pt.ty, e);
+              const v = Math.min(255, Math.round(lerp(180, lerp(80, 255, pt.lum), e)));
+              const cb = Math.min(255, Math.round(v * 1.08));
+              ctx.fillStyle = `rgb(${Math.round(v * 0.88)},${Math.round(v * 0.94)},${cb})`;
               ctx.fillText(e < 0.72 ? pt.sCh : pt.ch, (gx + 0.5) * cellW, (gy + 0.5) * cellH);
             }
           }
@@ -741,7 +787,7 @@
           }
           drawEyelidBlink(eyeOpen, zoom, pxShift, pyShift);
         } else if (p < 0.44) {
-          // ── Act 3: HERO 360° STUDIO TURNTABLE with Dolly-Breath Zoom (pure glyphs) ──
+          // ── Act 3: 3D LUXURY SHOWROOM TURNTABLE PLATFORM + FLOOR REFLECTION ──
           const orbitU = clamp((p - 0.22) / 0.22, 0, 1);
           const fIdx = orbitU * 8.0;
           const i0 = Math.floor(fIdx) % 8;
@@ -750,13 +796,39 @@
           const blend = frac * frac * (3 - 2 * frac);
           const dolly = 1.0 + Math.sin(orbitU * Math.PI) * 0.08;
           const ow = vw * dolly, oh = vh * dolly;
-          const ox0 = (vw - ow) * 0.5 + pxShift, oy0 = (vh - oh) * 0.5 + pyShift;
+          const ox0 = (vw - ow) * 0.5 + pxShift, oy0 = (vh - oh) * 0.5 + pyShift - vh * 0.03;
 
+          // Draw rotating 911 FIRST, then overlay the 3D circular showroom turntable ring in front + outside!
           ctx.globalAlpha = 1 - blend;
           ctx.drawImage(turnImages[i0], ox0, oy0, ow, oh);
           ctx.globalAlpha = blend;
           ctx.drawImage(turnImages[i1], ox0, oy0, ow, oh);
           ctx.globalAlpha = 1;
+
+          // Real 3D rotating circular showroom turntable floor (front arc sweeps in front of tires, back arc wraps sides!)
+          const ttCx = vw * 0.5 + pxShift, ttCy = vh * 0.72 + pyShift;
+          const ttRx = vw * 0.41 * dolly, ttRy = vh * 0.095 * dolly;
+          const spin = orbitU * Math.PI * 2;
+          ctx.font = `700 ${fontSize}px ${MONO}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          for (let ring = 0; ring < 2; ring++) {
+            const rf = ring === 0 ? 1.0 : 0.78;
+            const segs = ring === 0 ? 72 : 48;
+            for (let s = 0; s < segs; s++) {
+              const ang = (s / segs) * Math.PI * 2 + spin;
+              const sinA = Math.sin(ang);
+              const px = ttCx + Math.cos(ang) * ttRx * rf;
+              const py = ttCy + sinA * ttRy * rf;
+              // Hide back-arc ticks that would pass behind the car body silhouette
+              if (sinA < 0.08 && Math.abs(px - ttCx) < vw * 0.28 * dolly) continue;
+              const front = (sinA + 1) * 0.5;
+              const alpha = lerp(0.24, 0.88, front) * (ring === 0 ? 1.0 : 0.55);
+              const isTick = (s % 9 === 0);
+              ctx.fillStyle = isTick ? `rgba(255, 42, 58, ${alpha.toFixed(2)})` : `rgba(205, 224, 248, ${alpha.toFixed(2)})`;
+              ctx.fillText(isTick ? "+" : (ring === 0 ? (s % 4 === 0 ? "9" : s % 4 === 1 ? "1" : "=") : "-"), px, py);
+            }
+          }
         } else if (p < 0.72) {
           // ── Act 4A/4B: HIGH-ACCELERATION NIGHT HIGHWAY & OVERDRIVE TUNNEL SPRINT (90° Side Profile) ──
           const kIn = smooth(0.44, 0.48, p);
@@ -1013,125 +1085,167 @@
             }
           }
         } else if (p < 0.86) {
-          // ── Act 4C: CLEAN 180° DEAD-REAR PERSPECTIVE HIGHWAY CHASE (with Slow-Mo Glide!) ──
+          // ── Act 4C: TRUE 3D PERSPECTIVE 180° DEAD-REAR PREMIUM COMMERCIAL CHASE ──
           const chaseU = clamp((p - 0.72) / 0.14, 0, 1);
           const chaseSpeed = (reducedMotion ? 1.0 : (1.8 + chaseU * 2.8)) * timeScale;
           chaseDist += dt * chaseSpeed;
 
-          const jx = Math.sin(simTime * 52) * (1.8 + chaseU * 1.1) * timeScale + pxShift * 0.45;
-          const jy = Math.sin(simTime * 42) * (0.7 + chaseU * 0.4) * timeScale + pyShift * 0.45;
+          const jx = Math.sin(simTime * 52) * (1.6 + chaseU * 1.0) * timeScale + pxShift * 0.45;
+          const jy = Math.sin(simTime * 42) * (0.6 + chaseU * 0.4) * timeScale + pyShift * 0.45;
           const fadeOut = 1 - smooth(0.83, 0.86, p);
-          const chaseZoom = lerp(0.96, 0.66, easeOutCubic(chaseU));
+          const chaseZoom = lerp(0.98, 0.72, easeOutCubic(chaseU));
 
           ctx.font = `700 ${fontSize}px ${MONO}`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
 
-          const vpX = vw * 0.5, vpY = vh * 0.50;
+          const vpX = vw * 0.5, vpY = vh * 0.52;
+          const cw = vw * chaseZoom, ch = vh * chaseZoom;
+          const cx0 = (vw - cw) * 0.5 + jx;
+          // Plant the rear tires heavily right on the road horizon plane!
+          const cy0 = (vh - ch) * 0.5 + jy - vh * 0.04;
+          const tireBottomY = cy0 + (62 / ROWS) * ch;
+          const lightY = cy0 + (32.5 / ROWS) * ch;
 
-          // Subtle horizon rule separating dark night sky from the rushing highway
-          ctx.fillStyle = `rgba(175, 196, 226, ${(fadeOut * 0.24).toFixed(2)})`;
-          for (let c = 2; c < COLS - 2; c += 2) {
-            ctx.fillText(c % 12 === 0 ? "+" : "-", (c + 0.5) * cellW, vpY);
+          // Subtle crisp horizon line + distant night sky stars
+          ctx.fillStyle = `rgba(148, 174, 210, ${(fadeOut * 0.28).toFixed(2)})`;
+          for (let c = 4; c < COLS - 4; c += 2) {
+            ctx.fillText(c % 16 === 0 ? "+" : "-", (c + 0.5) * cellW, vpY);
           }
-
-          // Distant stars in upper sky (clean white '.' / '*' only — zero stray red digits!)
-          for (let s = 0; s < 26; s++) {
-            const sx = (seedRand(s * 31 + 7) * 0.96 + 0.02) * vw;
-            const sy = (0.07 + seedRand(s * 47 + 3) * 0.30) * vh;
-            ctx.fillStyle = `rgba(210, 224, 245, ${(fadeOut * (s % 4 === 0 ? 0.50 : 0.26)).toFixed(2)})`;
+          for (let s = 0; s < 30; s++) {
+            const sx = (seedRand(s * 31 + 7) * 0.94 + 0.03) * vw;
+            const sy = (0.06 + seedRand(s * 47 + 3) * 0.34) * vh;
+            ctx.fillStyle = `rgba(210, 226, 248, ${(fadeOut * (s % 4 === 0 ? 0.54 : 0.26)).toFixed(2)})`;
             ctx.fillText(s % 4 === 0 ? "*" : ".", sx, sy);
           }
 
-          // Continuous converging 3-lane perspective highway (shoulder guardrails + asphalt dashes + ==911== center)
-          const roadRows = 22;
+          // ── TRUE 3D Z-DEPTH PROJECTED HIGHWAY (drawn cleanly BELOW tireBottomY so zero text enters car!) ──
+          const roadRows = 30;
           for (let i = 0; i < roadRows; i++) {
-            const depth = ((i / roadRows + chaseDist * 0.68) % 1);
-            const d2 = depth * depth;
-            const y = lerp(vpY + cellH * 2, vh - cellH * 3, d2);
-            const halfW = lerp(vw * 0.14, vw * 0.50, d2);
-            const alpha = fadeOut * smooth(0.04, 0.28, depth);
+            const u = (i / roadRows + chaseDist * 0.65) % 1;
+            const z = lerp(7.5, 1.0, u);
+            const invZ = 1.0 / z; // true perspective foreshortening!
+            const y = lerp(vpY, vh - cellH * 2.5, invZ);
+            if (y < tireBottomY - cellH * 0.8) continue;
 
-            // Solid left & right white/silver highway shoulder edges + crimson cat's-eye studs
-            ctx.fillStyle = `rgba(225, 236, 255, ${(alpha * 0.68).toFixed(2)})`;
+            const halfW = lerp(vw * 0.14, vw * 0.52, invZ);
+            const alpha = fadeOut * smooth(0.08, 0.92, invZ);
+
+            // Extruded 3D shoulder concrete barriers (double-thickness toward camera!)
+            ctx.fillStyle = `rgba(215, 228, 248, ${(alpha * 0.78).toFixed(2)})`;
             ctx.fillText("/", vpX - halfW, y);
             ctx.fillText("\\", vpX + halfW, y);
-            if (i % 3 === 0) {
-              ctx.fillStyle = `rgba(255, 38, 54, ${(alpha * 0.85).toFixed(2)})`;
-              ctx.fillText("*", vpX - halfW + cellW * 2, y);
-              ctx.fillText("*", vpX + halfW - cellW * 2, y);
+            if (invZ > 0.35) {
+              ctx.fillStyle = `rgba(110, 130, 160, ${(alpha * 0.55).toFixed(2)})`;
+              ctx.fillText("|", vpX - halfW - cellW * 1.4, y);
+              ctx.fillText("|", vpX + halfW + cellW * 1.4, y);
             }
 
-            // Inner lane-divider dashes (left & right lanes)
+            // Crimson cat's-eye road reflectors glowing along both inner edges
             if (i % 2 === 0) {
-              ctx.fillStyle = `rgba(190, 208, 236, ${(alpha * 0.44).toFixed(2)})`;
-              ctx.fillText("|", vpX - halfW * 0.38, y);
-              ctx.fillText("|", vpX + halfW * 0.38, y);
+              ctx.fillStyle = `rgba(255, 38, 54, ${(alpha * 0.92).toFixed(2)})`;
+              ctx.fillText("*", vpX - halfW + cellW * 2.4, y);
+              ctx.fillText("*", vpX + halfW - cellW * 2.4, y);
             }
 
-            // Subtle rushing asphalt speed ticks across the road plane
-            if (depth > 0.22) {
-              ctx.fillStyle = `rgba(155, 175, 205, ${(alpha * 0.24).toFixed(2)})`;
-              for (const f of [-0.72, -0.18, 0.18, 0.72]) {
-                ctx.fillText("-", vpX + halfW * f, y);
-              }
+            // Dense rushing wet-asphalt grain texture across the entire highway surface
+            ctx.fillStyle = `rgba(74, 92, 118, ${(alpha * 0.42).toFixed(2)})`;
+            const grainCount = Math.max(4, Math.floor(lerp(4, 18, invZ)));
+            for (let g = 1; g < grainCount; g++) {
+              const frac = (g / grainCount) * 2 - 1;
+              if (Math.abs(frac) < 0.12) continue;
+              ctx.fillText((g + i) % 3 === 0 ? ":" : "-", vpX + halfW * frac, y);
             }
 
-            // Wide bold center dashed line (widens properly with depth!)
+            // Left & right crisp lane-divider dashes
             if (i % 2 === 0) {
-              const span = Math.max(1, Math.floor(lerp(1, 5, d2)));
-              ctx.fillStyle = `rgba(242, 248, 255, ${(alpha * 0.82).toFixed(2)})`;
+              ctx.fillStyle = `rgba(182, 202, 232, ${(alpha * 0.58).toFixed(2)})`;
+              ctx.fillText("|", vpX - halfW * 0.36, y);
+              ctx.fillText("|", vpX + halfW * 0.36, y);
+            }
+
+            // Bold perspective center lane marking ('=911=' -> '===911===' scaling naturally with 1/z!)
+            if (i % 2 === 0) {
+              const span = Math.max(1, Math.floor(lerp(1, 5, invZ)));
+              ctx.fillStyle = `rgba(244, 249, 255, ${(alpha * 0.92).toFixed(2)})`;
               for (let k = -span; k <= span; k++) {
                 const ch = k === -1 ? "9" : (k === 0 || k === 1) ? "1" : "=";
-                ctx.fillText(ch, vpX + k * cellW * 1.4, y);
+                ctx.fillText(ch, vpX + k * cellW * 1.45, y);
               }
             }
           }
 
-          // Symmetrical receding highway light poles ('|' vertical post + '*' overhead lamp)
-          for (const side of [-1, 1]) {
-            for (let i = 0; i < 6; i++) {
-              const depth = ((i / 6 + chaseDist * 0.56) % 1);
-              const d2 = depth * depth;
-              const baseX = vpX + side * lerp(vw * 0.15, vw * 0.49, d2);
-              const baseY = lerp(vpY + cellH, vh - cellH * 4, d2);
-              const poleH = lerp(vh * 0.08, vh * 0.42, d2);
-              const lampY = Math.max(cellH * 4, baseY - poleH);
-              const a = fadeOut * smooth(0.06, 0.38, depth);
-              ctx.fillStyle = `rgba(180, 198, 224, ${(a * 0.40).toFixed(2)})`;
-              const steps = Math.max(2, Math.floor(poleH / (cellH * 2.2)));
-              for (let s = 1; s < steps; s++) {
-                ctx.fillText("|", baseX, baseY - s * (poleH / steps));
-              }
-              ctx.fillStyle = `rgba(245, 250, 255, ${(a * 0.88).toFixed(2)})`;
-              ctx.fillText("*", baseX - side * cellW * 1.5, lampY);
-              ctx.fillText("-", baseX - side * cellW * 0.5, lampY);
+          // ── 3D RECEDING OVERHEAD EXPRESSWAY GANTRY ARCHES (instant cinematic tunnel depth!) ──
+          for (let i = 0; i < 4; i++) {
+            const u = (i / 4 + chaseDist * 0.46) % 1;
+            const z = lerp(6.8, 1.05, u);
+            const invZ = 1.0 / z;
+            if (invZ < 0.18) continue;
+            const halfW = lerp(vw * 0.14, vw * 0.52, invZ);
+            const baseY = lerp(vpY, vh - cellH * 2.5, invZ);
+            const topY = Math.max(cellH * 3.5, vpY - vh * 0.42 * invZ);
+            const a = fadeOut * smooth(0.18, 0.72, invZ) * 0.62;
+
+            // Left & right steel gantry pillars
+            ctx.fillStyle = `rgba(155, 178, 212, ${a.toFixed(2)})`;
+            const pSteps = Math.max(3, Math.floor((baseY - topY) / (cellH * 2.2)));
+            for (let s = 0; s <= pSteps; s++) {
+              const py = lerp(topY, baseY, s / pSteps);
+              ctx.fillText("|", vpX - halfW, py);
+              ctx.fillText("|", vpX + halfW, py);
+            }
+            // Overhead crossbar beam + bright sodium/LED gantry lamps
+            const bSteps = Math.max(8, Math.floor((halfW * 2) / (cellW * 3.5)));
+            for (let b = 0; b <= bSteps; b++) {
+              const bx = lerp(vpX - halfW, vpX + halfW, b / bSteps);
+              const isLamp = (b % 5 === 2);
+              ctx.fillStyle = isLamp ? `rgba(240, 248, 255, ${(a * 1.45).toFixed(2)})` : `rgba(145, 168, 202, ${a.toFixed(2)})`;
+              ctx.fillText(isLamp ? "*" : "=", bx, topY);
             }
           }
 
-          // Crisp twin curving crimson taillight trails behind the outer rear corners (zero floor overlap!)
+          // ── SHIMMERING UPSIDE-DOWN WET-ASPHALT MIRROR REFLECTION OF THE WIDEBODY 911 & LED LIGHTBAR! ──
+          if (chaseU >= 0.10) {
+            ctx.save();
+            const slices = 10;
+            for (let s = 0; s < slices; s++) {
+              const sy = tireBottomY + s * cellH * 1.55;
+              if (sy > vh - cellH * 3) break;
+              const srcY = Math.max(0, (64 / ROWS) * ch - (s + 1) * cellH * 2.6);
+              const ripple = Math.sin(timeSec * 14 + s * 1.3) * (1.2 + s * 0.45);
+              ctx.globalAlpha = fadeOut * lerp(0.22, 0.03, s / slices);
+              ctx.drawImage(imgRear180Road, 0, (srcY / ch) * bufH, bufW, (cellH * 2.6 / ch) * bufH, cx0 + ripple, sy, cw, cellH * 1.55);
+            }
+            ctx.restore();
+            // Rippling crimson LED lightbar reflection pooling directly down the wet center road
+            for (let s = 0; s < 6; s++) {
+              const ry = tireBottomY + (s + 1) * cellH * 2.1;
+              const rxW = Math.round(lerp(24, 9, s / 5) * chaseZoom);
+              drawGlyphFlare(vpX + jx + Math.sin(timeSec * 12 + s) * cellW * 1.2, ry, rxW, "255,38,54", (0.48 - s * 0.065) * fadeOut);
+            }
+          }
+
+          // Crisp twin curving crimson taillight trails behind outer widebody corners
           for (const side of [-1, 1]) {
-            const x0 = vpX + side * vw * 0.24 * chaseZoom + jx;
-            const y0 = vh * 0.5 + (vh * 0.415 - vh * 0.5) * chaseZoom + jy;
+            const x0 = vpX + side * (70 / COLS) * cw + jx;
+            const y0 = lightY;
             const xc = vpX + side * vw * 0.34;
-            const yc = vh * 0.62;
-            const x1 = vpX + side * vw * 0.49;
-            const y1 = vh * 0.91;
-            const steps = 26;
+            const yc = tireBottomY + vh * 0.08;
+            const x1 = vpX + side * vw * 0.50;
+            const y1 = vh - cellH * 3;
+            const steps = 28;
             for (let k = 0; k <= steps; k++) {
               const t = k / steps;
               const mt = 1 - t;
               const px = mt * mt * x0 + 2 * mt * t * xc + t * t * x1;
               const py = mt * mt * y0 + 2 * mt * t * yc + t * t * y1;
-              const a = fadeOut * Math.pow(1 - t, 1.15) * 0.88;
+              const a = fadeOut * Math.pow(1 - t, 1.1) * 0.90;
               ctx.fillStyle = `rgba(255, 38, 54, ${a.toFixed(2)})`;
               ctx.fillText(k % 4 === 0 ? "9" : k % 4 === 1 ? "1" : "=", px, py);
             }
           }
 
-          // Fast clean cut from 90° side to 100% crisp 180° DEAD-REAR WIDEBODY 911 (ZERO 135° ghost overlap!)
-          const cw = vw * chaseZoom, ch = vh * chaseZoom;
-          const cx0 = (vw - cw) * 0.5 + jx, cy0 = (vh - ch) * 0.5 + jy - vh * 0.04;
+          // Fast clean cut from 90° side to 100% razor-sharp wing-free 180° DEAD-REAR WIDEBODY 911
           if (chaseU < 0.14) {
             const b = smooth(0.0, 0.14, chaseU);
             ctx.globalAlpha = 1 - b;
@@ -1144,12 +1258,11 @@
           }
           ctx.globalAlpha = 1;
 
-          // Pure-glyph crimson lightbar flare + sweeping slow-mo scan pulse + diagonal '/' rain
-          const lightY = vh * 0.5 + (vh * 0.41 - vh * 0.5) * chaseZoom + jy - vh * 0.04;
-          drawGlyphFlare(vpX + jx, lightY, Math.round(34 * chaseZoom), "255,38,54", 0.72 * fadeOut);
+          // Pure-glyph crimson lightbar flare + hot-white slow-mo scan pulse + diagonal '/' rain
+          drawGlyphFlare(vpX + jx, lightY, Math.round(38 * chaseZoom), "255,38,54", 0.78 * fadeOut);
           if (slowAmt > 0.25) {
             const scanX = vpX + Math.sin(timeSec * 4.5) * vw * 0.18 * chaseZoom;
-            drawGlyphFlare(scanX, lightY, 12, "255,220,225", slowAmt * 0.85 * fadeOut);
+            drawGlyphFlare(scanX, lightY, 12, "255,235,238", slowAmt * 0.92 * fadeOut);
           }
           drawMidnightRain(fadeOut * 0.72, 0.14);
 
@@ -1158,29 +1271,28 @@
             const sp = SPARKS[i];
             const age = (sp.phase + chaseDist * sp.spd * 0.42 + simTime * 0.15 * slowAmt) % 1;
             const side = i % 2 === 0 ? -1 : 1;
-            const pipeX = vpX + side * vw * 0.16 * chaseZoom + jx;
-            const pipeY = vh * 0.5 + (vh * 0.62 - vh * 0.5) * chaseZoom + jy - vh * 0.04;
+            const pipeX = vpX + side * (36 / COLS) * cw + jx;
+            const pipeY = cy0 + (54 / ROWS) * ch;
             const px = pipeX + side * age * vw * 0.08 + sp.dy * 4 * age;
-            const py = pipeY + age * vh * 0.18;
-            ctx.fillStyle = `rgba(255, ${Math.floor(lerp(230, 38, age))}, 32, ${((1 - age) * fadeOut * 0.90).toFixed(2)})`;
+            const py = pipeY + age * vh * 0.16;
+            ctx.fillStyle = `rgba(255, ${Math.floor(lerp(230, 38, age))}, 32, ${((1 - age) * fadeOut * 0.92).toFixed(2)})`;
             ctx.fillText(sp.ch, px, py);
           }
           for (let i = 0; i < SPRAY.length; i++) {
             const sr = SPRAY[i];
             const age = (sr.phase + chaseDist * sr.spd * 0.45 + simTime * 0.12 * slowAmt) % 1;
             const side = i % 2 === 0 ? -1 : 1;
-            const px = vpX + side * vw * (0.21 + age * 0.08) * chaseZoom + jx;
-            const py = vh * 0.5 + (vh * 0.63 + age * vh * 0.14 - vh * 0.5) * chaseZoom + jy - vh * 0.04;
-            ctx.fillStyle = `rgba(195, 218, 245, ${((1 - age) * fadeOut * (0.40 + slowAmt * 0.30)).toFixed(2)})`;
+            const px = vpX + side * ((54 / COLS) * cw + age * vw * 0.09) + jx;
+            const py = tireBottomY + age * vh * 0.12;
+            ctx.fillStyle = `rgba(195, 218, 245, ${((1 - age) * fadeOut * (0.42 + slowAmt * 0.32)).toFixed(2)})`;
             ctx.fillText(sr.ch, px, py);
           }
-          // Subtle '~' exhaust heat shimmer rising lazily off both pipes during slow-mo glide
           if (slowAmt > 0.15) {
-            ctx.fillStyle = `rgba(255, 165, 95, ${(slowAmt * 0.42 * fadeOut).toFixed(2)})`;
+            ctx.fillStyle = `rgba(255, 165, 95, ${(slowAmt * 0.46 * fadeOut).toFixed(2)})`;
             for (const side of [-1, 1]) {
               for (let h = 0; h < 4; h++) {
-                const hy = vh * 0.5 + (vh * 0.61 - vh * 0.5) * chaseZoom - vh * 0.04 - h * cellH * 1.4;
-                const hx = vpX + side * vw * 0.16 * chaseZoom + Math.sin(timeSec * 6 + h + side) * cellW * 0.8;
+                const hy = cy0 + (52 / ROWS) * ch - h * cellH * 1.3;
+                const hx = vpX + side * (36 / COLS) * cw + Math.sin(timeSec * 6 + h + side) * cellW * 0.8;
                 ctx.fillText("~", hx, hy);
               }
             }
