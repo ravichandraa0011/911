@@ -22,17 +22,21 @@
 <table>
   <tr>
     <td width="50%" align="center">
+      <img src="assets/turntable-3d.png" alt="3D showroom turntable platform orbit" />
+      <br /><sub><b>3D Showroom Turntable (<code>?p=0.33</code>)</b> — Rotating double-ring ellipse platform with GT-Silver metallic shading &amp; 3-layer LED lightbar</sub>
+    </td>
+    <td width="50%" align="center">
       <img src="assets/highway-bullettime.png" alt="Highway bullet-time slow motion run" />
       <br /><sub><b>Highway Bullet-Time (<code>?p=0.62</code>)</b> — <code>0.16×</code> slow-mo, motion-echo trails, suspension bridge, tire spray &amp; live <code>911</code> RPM bar</sub>
     </td>
-    <td width="50%" align="center">
-      <img src="assets/rear-chase.png" alt="180° dead-rear widebody chase on 3-lane highway" />
-      <br /><sub><b>180° Rear-Chase Glide (<code>?p=0.79</code>)</b> — 3-lane perspective highway, receding light poles, exhaust heat shimmer &amp; lightbar scan pulse</sub>
-    </td>
   </tr>
   <tr>
-    <td colspan="2" align="center">
-      <img src="assets/finale-endcard.png" alt="RAVICHANDRAA 911 end-card finale" width="88%" />
+    <td width="50%" align="center">
+      <img src="assets/rear-chase.png" alt="180° dead-rear widebody chase on 3D 1/z highway" />
+      <br /><sub><b>3D 180° Rear-Chase Glide (<code>?p=0.79</code>)</b> — True <code>1/z</code> perspective highway, overhead gantry arches, wet-asphalt reflection &amp; diffuser sparks</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="assets/finale-endcard.png" alt="RAVICHANDRAA 911 end-card finale" />
       <br /><sub><b>Grand End-Card (<code>?p=0.95</code>)</b> — <code>RAVICHANDRAA 911</code> glyph matrix over winking GT3 eyes with sweeping crimson flare</sub>
     </td>
   </tr>

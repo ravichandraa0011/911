@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-31
+
+### Added
+- **GT-Silver Metallic 3D Shading:** Cool slate shadows (`#384457` range) → brushed steel midtones → crisp titanium-white specular highlights across every Porsche 911 frame (100% pure colored glyphs, zero gradients).
+- **3-Layer Porsche LED Lightbar & Ice-Blue Xenon PDLS Tint:** Hot-white filament core (`#fff0f2`) + laser crimson blades (`#ff2638`) on rear views and ice-blue `#d8eeff` Xenon headlights on front/side views.
+- **3D Warp-Tunnel Storm Assembly:** Particles project out of `zScale` depth (`1.85 → 1.0`) directly onto the GT-Silver front GT3.
+- **3D Rotating Showroom Turntable (`Act 3`):** Double-ring perspective ellipse platform (`+`, `9`, `1`, `=`, `-`) rotating cleanly around the 8-angle orbit with front-arc occlusion wrapping the widebody flanks.
+- **True `1/z` 3D Perspective Rear-Chase Highway (`Act 4C`):** Extruded concrete shoulder barriers, dense wet-asphalt grain, crimson cat's-eye studs, receding overhead steel gantry arches with LED lamps, and shimmering upside-down wet-asphalt mirror reflection of the `180°` widebody 911 & LED lightbar.
+
+### Fixed
+- **Surgical Side-Wing Crop (`wingRow: 55, colMin: 50, colMax: 189`):** Removed horizontal studio-floor haze wings extending beyond the `180°` rear widebody tires.
+- **Clean Top Slow-Mo Marker Positioning:** Nudged symmetrical red ticks clear of the front GT3 roofline.
+
 ## [1.0.0] - 2026-12-30
 
 ### Added
