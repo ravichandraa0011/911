@@ -301,7 +301,7 @@
           if (key === "HR") octx.fillStyle = "#fff5f7";
           else if (key === "R") octx.fillStyle = "#ff0d28";
           else if (key === "ICEC") octx.fillStyle = "#ffffff";
-          else if (key === "ICE") octx.fillStyle = "#8cd0ff";
+          else if (key === "ICE") octx.fillStyle = "#d8dce2";
           else {
             // Authentic Porsche GT-Silver Metallic: cool blue-slate shadows -> bright pure titanium highlights
             const t = key / 255;
@@ -540,7 +540,7 @@
             ctx.font = `700 ${fontSize}px ${MONO}`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillStyle = `rgba(226, 242, 255, ${(0.92 * (1 - open * 2)).toFixed(2)})`;
+            ctx.fillStyle = `rgba(245, 245, 245, ${(0.94 * (1 - open * 2)).toFixed(2)})`;
             const colsHalf = Math.floor(eye.rx * 0.72);
             for (let dx = -colsHalf; dx <= colsHalf; dx++) {
               ctx.fillText(Math.abs(dx) === colsHalf ? "*" : "=", cx + dx * cellW * scale, cy);
@@ -800,7 +800,7 @@
           // ── Act 1: Cool Xenon Slit-Cut -> 3D Z-Depth 911 Tunnel Storm -> Crisp Front GT3 RS ──
           if (p < 0.04) {
             const slit = smooth(0.005, 0.038, p);
-            drawGlyphFlare(vw * 0.5, vh * 0.5, Math.round(lerp(8, 84, easeOutCubic(slit))), "128,208,255", 0.88);
+            drawGlyphFlare(vw * 0.5, vh * 0.5, Math.round(lerp(8, 84, easeOutCubic(slit))), "220,222,226", 0.88);
             drawGlyphFlare(vw * 0.5, vh * 0.5, Math.round(lerp(3, 28, easeOutCubic(slit))), "255,255,255", 0.92);
           }
           const stormIn = smooth(0.015, 0.065, p);
@@ -860,11 +860,11 @@
             for (const eye of [EYE_L, EYE_R]) {
               const ex = vw * 0.5 + (eye.cx * cellW - vw * 0.5) * zoom + pxShift;
               const ey = vh * 0.5 + (eye.cy * cellH - vh * 0.5) * zoom + pyShift;
-              // Real HD Matrix LED anamorphic flare: wide sapphire-ice streak + blinding pure-white core
-              drawGlyphFlare(ex, ey, 78, "96,194,255", 0.94 * bA);
+              // Pure monochrome white/silver 4-point HD Matrix LED flares (zero color tint)
+              drawGlyphFlare(ex, ey, 78, "232,234,238", 0.92 * bA);
               drawGlyphFlare(ex, ey, 32, "255,255,255", 1.0 * bA);
-              drawGlyphFlare(ex, ey - cellH * 2.2, 12, "180,228,255", 0.55 * bA);
-              drawGlyphFlare(ex, ey + cellH * 2.2, 12, "180,228,255", 0.55 * bA);
+              drawGlyphFlare(ex, ey - cellH * 2.2, 12, "215,217,222", 0.55 * bA);
+              drawGlyphFlare(ex, ey + cellH * 2.2, 12, "215,217,222", 0.55 * bA);
             }
           }
           drawEyelidBlink(eyeOpen, zoom, pxShift, pyShift);
@@ -1025,12 +1025,12 @@
             }
           }
 
-          // Slicing forward HD Matrix Xenon beam + blazing electric Porsche Carmine-Red taillight trail
+          // Pure monochrome white forward headlight beam + blazing Porsche Carmine-Red taillight trail
           const noseX = vw * 0.5 + (24 * cellW - vw * 0.5) * pullScale + jx;
           const noseY = vh * 0.5 + (62 * cellH - vh * 0.5) * pullScale + jy;
-          drawGlyphFlare(noseX - cellW * 28, noseY, 64, "96,196,255", 0.78 * kIn);
+          drawGlyphFlare(noseX - cellW * 28, noseY, 64, "228,230,234", 0.78 * kIn);
           drawGlyphFlare(noseX - cellW * 10, noseY, 28, "255,255,255", 0.96 * kIn);
-          drawGlyphFlare(noseX - cellW * 38, noseY + cellH * 8, 42, "120,204,255", 0.28 * kIn);
+          drawGlyphFlare(noseX - cellW * 38, noseY + cellH * 8, 42, "205,208,212", 0.28 * kIn);
           drawGlyphFlare(vw * 0.5 + (336 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (58 * cellH - vh * 0.5) * pullScale + jy, 72, "255,14,38", 0.96 * kIn);
           drawMidnightRain(kIn * 0.90, 0.85 + overdrive * 0.72);
 
@@ -1248,8 +1248,8 @@
           }
           drawTunnelBokeh(k * 0.48, timeSec);
           const glintX = vw * (0.28 + ((timeSec * 0.28) % 1) * 0.44);
-          drawGlyphFlare(glintX, vh * 0.72, 56, "104,196,255", 0.82 * k);
-          drawGlyphFlare(vw - glintX, vh * 0.72, 28, "255,255,255", 0.70 * k);
+          drawGlyphFlare(glintX, vh * 0.72, 56, "228,230,234", 0.80 * k);
+          drawGlyphFlare(vw - glintX, vh * 0.72, 28, "255,255,255", 0.72 * k);
           // Subtle crimson accent line directly under 911 badge (Porsche Motorsport editorial feel)
           drawGlyphFlare(vw * 0.5, vh * 0.75, 36, "255,20,42", 0.62 * k);
         }
