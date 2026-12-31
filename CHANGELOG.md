@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-31
+
+### Added
+- **Heavy `911` DNA Throughout Bodywork & Effects:** Literally wove repeating `911` (`SEQ_911`) straight across all bright metallic highlights (`lum >= 0.52`), the `RAVICHANDRAA 911` finale strokes, showroom turntable ring ticks, horizontal flares, speed blades (`---911>`), road markings (`==911==`), and exhaust bursts (`9`, `1`, `*`) — keeping 100% HD `360 × 120` photorealism.
+- **Aggressive GT3 RS Contrast & Dynamics:** Sharper Leica tonal curve (`pow(lum, 0.96)`), deeper laser crimson `#ff182c`, denser `911`-heavy storm (`"911911911/-=*<>#"`), harder upshift kicks (`shiftKick * 12`), double velocity echo afterimages, hotter amber-to-crimson exhaust backfire flames (`42` particles), and stronger `rear180` LED lightbar scan pulse.
+
 ## [2.0.0] - 2026-12-31
 
 ### Changed
