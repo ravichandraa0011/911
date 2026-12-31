@@ -47,11 +47,12 @@
       "use strict";
 
       /* ══════════════════════════════════════════════════════════════════
-       *  RAVICHANDRAA 911 — v4.1.0 MONOCHROM NOIR (PURE 911 EDITION)
-       *  - HD 360×120 photorealistic Leica Monochrom micro-ASCII (43,200 cells)
-       *  - Strictly black & white special chars + 911 (zero rainbow colors!)
-       *  - Single surgical Porsche red accent ONLY on rear bar & 911 badge
-       *  - Night-tunnel velocity strobes, shift lights & exhaust jets in B&W
+       *  RAVICHANDRAA 911 — v5.0.0 APEX 911 (FINAL GOD-LEVEL EDITION)
+       *  - HD 360×120 Leica Monochrom micro-ASCII + Sobel-lite rim sharpness
+       *  - Pure B&W special chars + 911 | Porsche red strictly where iconic
+       *  - Fiery spark-colored exhaust overrun glyphs (white -> amber -> red)
+       *  - Double counter-rotating 911 turntable + wet-asphalt lightbar glow
+       *  - Spiral vortex ignition, PDK upshift punch & brushed-platinum finale
        * ══════════════════════════════════════════════════════════════════ */
 
       const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -214,7 +215,14 @@
             const i = rowOff + c;
             const u8 = lumArr[i];
             if (u8 < (opts.roadMask ? 24 : 9)) continue;
-            const lum = u8 / 255;
+            // Sobel-lite optical edge-rim boost: carves crisp fender creases, louvers & mirror edges!
+            let lum = u8 / 255;
+            if (!opts.finaleRed && r > 0 && r < ROWS - 1 && c > 0 && c < COLS - 1) {
+              const gx = Math.abs(lumArr[i + 1] - lumArr[i - 1]);
+              const gy = Math.abs(lumArr[i + COLS] - lumArr[i - COLS]);
+              const edge = Math.min(1, (gx + gy) / 380);
+              if (edge > 0.14) lum = Math.min(1, lum + edge * 0.22);
+            }
 
             let isRed = false, isHotRed = false, isIce = false;
             if (opts.rearBar === "C") {
@@ -792,11 +800,18 @@
         ctx.fillRect(0, 0, vw, vh);
 
         if (p < 0.14) {
-          // ── Act 1: Cool Xenon Slit-Cut -> 3D Z-Depth 911 Tunnel Storm -> Crisp Front GT3 RS ──
-          if (p < 0.04) {
-            const slit = smooth(0.005, 0.038, p);
-            drawGlyphFlare(vw * 0.5, vh * 0.5, Math.round(lerp(8, 84, easeOutCubic(slit))), "220,222,226", 0.88);
-            drawGlyphFlare(vw * 0.5, vh * 0.5, Math.round(lerp(3, 28, easeOutCubic(slit))), "255,255,255", 0.92);
+          // ── Act 1: Pure-Symbol Caliper Shutter -> Spiral Vortex 911 Assembly -> Front GT3 RS ──
+          if (p < 0.045) {
+            const slit = smooth(0.004, 0.042, p);
+            const hw = Math.round(lerp(8, 86, easeOutCubic(slit)));
+            drawGlyphFlare(vw * 0.5, vh * 0.5, hw, "220,220,220", 0.88);
+            drawGlyphFlare(vw * 0.5, vh * 0.5, Math.round(hw * 0.34), "255,255,255", 0.96);
+            ctx.font = `700 ${fontSize * 1.25}px ${MONO}`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = `rgba(255,255,255,${(0.92 * smooth(0.008, 0.036, p)).toFixed(2)})`;
+            ctx.fillText("[", vw * 0.5 - hw * cellW, vh * 0.5);
+            ctx.fillText("]", vw * 0.5 + hw * cellW, vh * 0.5);
           }
           const stormIn = smooth(0.015, 0.065, p);
           const asmProg = clamp((p - 0.06) / 0.08, 0, 1);
@@ -823,9 +838,14 @@
               }
               const tRaw = clamp((asmProg - pt.delay * 0.65) / 0.48, 0, 1);
               const e = easeOutCubic(tRaw);
-              const zScale = lerp(2.55, 1.0, e);
-              const sx = COLS * 0.5 + (pt.sx - COLS * 0.5) * zScale;
-              const sy = ROWS * 0.5 + (pt.sy - ROWS * 0.5) * zScale;
+              const zScale = lerp(2.75, 1.0, e);
+              // Subtle spiral vortex pull as 911 glyphs lock into the sculpted chassis
+              const twist = (1 - e) * 0.42;
+              const dx0 = (pt.sx - COLS * 0.5) * zScale;
+              const dy0 = (pt.sy - ROWS * 0.5) * zScale;
+              const cosT = Math.cos(twist), sinT = Math.sin(twist);
+              const sx = COLS * 0.5 + dx0 * cosT - dy0 * sinT * 1.4;
+              const sy = ROWS * 0.5 + dx0 * sinT * 0.35 + dy0 * cosT;
               const gx = lerp(sx, pt.tx, e);
               const gy = lerp(sy, pt.ty, e);
               const v = Math.min(255, Math.round(lerp(180, lerp(36, 255, pt.lum), e)));
@@ -834,32 +854,44 @@
             }
           }
         } else if (p < 0.22) {
-          // ── Act 2: AUTHENTIC 4-POINT HD MATRIX LED XENON ICE-WHITE EYE AWAKENING ──
+          // ── Act 2: PURE MONOCHROME 4-POINT HD MATRIX LED EYE AWAKENING ──
           const pullU = clamp((p - 0.14) / 0.08, 0, 1);
-          const zoom = lerp(1.56, 1.00, easeOutCubic(pullU));
+          const breath = Math.sin(timeSec * 2.2) * 0.006;
+          const zoom = lerp(1.56, 1.00, easeOutCubic(pullU)) + breath;
           const dw = vw * zoom, dh = vh * zoom;
           const snapPulse = Math.exp(-Math.pow((p - 0.148) / 0.009, 2)) + Math.exp(-Math.pow((p - 0.190) / 0.009, 2));
           if (snapPulse > 0.18) {
-            // Subtle high-speed optical ghost echo on ignition flash (pure silver-blue, NOT horror red)
-            ctx.globalAlpha = 0.22 * snapPulse;
+            ctx.globalAlpha = 0.24 * snapPulse;
             ctx.drawImage(turnImages[0], (vw - dw) * 0.5 + pxShift - cellW * 4, (vh - dh) * 0.5 + pyShift, dw, dh);
             ctx.globalAlpha = 0.14 * snapPulse;
             ctx.drawImage(turnImages[0], (vw - dw) * 0.5 + pxShift + cellW * 4, (vh - dh) * 0.5 + pyShift, dw, dh);
           }
           ctx.globalAlpha = 1;
           ctx.drawImage(turnImages[0], (vw - dw) * 0.5 + pxShift, (vh - dh) * 0.5 + pyShift, dw, dh);
-          drawTunnelBokeh(0.55, timeSec);
+          drawTunnelBokeh(0.50, timeSec);
 
           if (eyeOpen > 0.30) {
             const bA = (eyeOpen - 0.30) / 0.70;
             for (const eye of [EYE_L, EYE_R]) {
               const ex = vw * 0.5 + (eye.cx * cellW - vw * 0.5) * zoom + pxShift;
               const ey = vh * 0.5 + (eye.cy * cellH - vh * 0.5) * zoom + pyShift;
-              // Pure monochrome white/silver 4-point HD Matrix LED flares (zero color tint)
-              drawGlyphFlare(ex, ey, 78, "232,234,238", 0.92 * bA);
-              drawGlyphFlare(ex, ey, 32, "255,255,255", 1.0 * bA);
-              drawGlyphFlare(ex, ey - cellH * 2.2, 12, "215,217,222", 0.55 * bA);
-              drawGlyphFlare(ex, ey + cellH * 2.2, 12, "215,217,222", 0.55 * bA);
+              // Pure monochrome white/silver 4-point HD Matrix LED flares + diamond star glints
+              drawGlyphFlare(ex, ey, 84, "232,234,238", 0.94 * bA);
+              drawGlyphFlare(ex, ey, 34, "255,255,255", 1.0 * bA);
+              drawGlyphFlare(ex, ey - cellH * 2.2, 13, "215,217,222", 0.58 * bA);
+              drawGlyphFlare(ex, ey + cellH * 2.2, 13, "215,217,222", 0.58 * bA);
+              // Crisp vertical needle glint pulsing at peak blink awakening
+              if (snapPulse > 0.12 || bA > 0.8) {
+                ctx.font = `700 ${fontSize * 1.1}px ${MONO}`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                for (let dy = -3; dy <= 3; dy++) {
+                  if (dy === 0) continue;
+                  const va = Math.min(1, bA * (1 - Math.abs(dy) / 4) * 0.78);
+                  ctx.fillStyle = `rgba(255,255,255,${va.toFixed(2)})`;
+                  ctx.fillText(Math.abs(dy) === 1 ? "+" : "|", ex, ey + dy * cellH * zoom);
+                }
+              }
             }
           }
           drawEyelidBlink(eyeOpen, zoom, pxShift, pyShift);
@@ -881,7 +913,24 @@
           ctx.drawImage(turnImages[i1], ox0, oy0, ow, oh);
           ctx.globalAlpha = 1;
 
-          // Aggressive 911 showroom turntable ring cleanly around base
+          // Subtle black-glass showroom floor reflection cleanly beneath rotating tires
+          ctx.save();
+          const floorY = vh * 0.78 + pyShift;
+          ctx.beginPath();
+          ctx.rect(0, floorY, vw, vh * 0.18);
+          ctx.clip();
+          ctx.translate(0, floorY * 2.0);
+          ctx.scale(1, -0.26);
+          ctx.globalAlpha = 0.16;
+          ctx.drawImage(turnImages[i0], ox0, oy0, ow, oh);
+          ctx.restore();
+
+          // Subtle Stuttgart studio overhead softbox sweep sliding across the top band
+          const sweepX = vw * (0.14 + orbitU * 0.72);
+          drawGlyphFlare(sweepX, cellH * 6.5, 42, "235,235,235", 0.42);
+          drawGlyphFlare(sweepX, cellH * 6.5, 16, "255,255,255", 0.58);
+
+          // Double counter-rotating 911 showroom turntable rings cleanly around base
           const ttCx = vw * 0.5 + pxShift, ttCy = vh * 0.77 + pyShift;
           const ttRx = vw * 0.40 * dolly, ttRy = vh * 0.075 * dolly;
           const spin = orbitU * Math.PI * 2;
@@ -894,11 +943,21 @@
             const px = ttCx + Math.cos(ang) * ttRx;
             const py = ttCy + sinA * ttRy;
             if (sinA < 0.05 && Math.abs(px - ttCx) < vw * 0.28 * dolly) continue;
-            const a = lerp(0.18, 0.72, (sinA + 1) * 0.5);
+            const a = lerp(0.18, 0.76, (sinA + 1) * 0.5);
             const is911 = (s % 6 < 3);
             const tick = s % 12 === 0;
             ctx.fillStyle = tick ? `rgba(255,17,40,${a.toFixed(2)})` : (is911 ? `rgba(242,242,242,${a.toFixed(2)})` : `rgba(175,175,175,${(a * 0.7).toFixed(2)})`);
             ctx.fillText(tick ? "+" : (is911 ? SEQ_911[s % 3] : "="), px, py);
+          }
+          // Inner counter-rotating precision degree ring
+          for (let s = 0; s < 54; s++) {
+            const ang = (s / 54) * Math.PI * 2 - spin * 1.4;
+            const sinA = Math.sin(ang);
+            if (sinA < 0.12) continue;
+            const px = ttCx + Math.cos(ang) * ttRx * 0.80;
+            const py = ttCy + sinA * ttRy * 0.68 + cellH * 0.8;
+            ctx.fillStyle = `rgba(165,165,165,${(lerp(0.12, 0.42, sinA)).toFixed(2)})`;
+            ctx.fillText(s % 9 === 0 ? "|" : ".", px, py);
           }
         } else if (p < 0.72) {
           // ── Act 4A/4B: Clean Photorealistic Night Highway Sprint + Bullet-Time (90° Side) ──
@@ -1023,10 +1082,27 @@
           // Pure monochrome white forward headlight beam + blazing Porsche Carmine-Red taillight trail
           const noseX = vw * 0.5 + (24 * cellW - vw * 0.5) * pullScale + jx;
           const noseY = vh * 0.5 + (62 * cellH - vh * 0.5) * pullScale + jy;
-          drawGlyphFlare(noseX - cellW * 28, noseY, 64, "228,230,234", 0.78 * kIn);
-          drawGlyphFlare(noseX - cellW * 10, noseY, 28, "255,255,255", 0.96 * kIn);
-          drawGlyphFlare(noseX - cellW * 38, noseY + cellH * 8, 42, "205,208,212", 0.28 * kIn);
+          drawGlyphFlare(noseX - cellW * 28, noseY, 68, "228,230,234", 0.80 * kIn);
+          drawGlyphFlare(noseX - cellW * 10, noseY, 30, "255,255,255", 0.98 * kIn);
+          // Forward wet-asphalt headlight cone projection slicing ahead of the nose
+          if (kIn > 0.20) {
+            ctx.font = `400 ${fontSize}px ${MONO}`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            for (let ray = 0; ray < 5; ray++) {
+              const rx = noseX - cellW * (18 + ray * 9);
+              const ry = roadY + (ray - 2) * cellH * 0.65;
+              if (rx < cellW * 4) continue;
+              ctx.fillStyle = `rgba(220,220,220,${(kIn * (0.28 - ray * 0.045)).toFixed(2)})`;
+              ctx.fillText(ray % 2 === 0 ? "=" : "-", rx, ry);
+            }
+          }
           drawGlyphFlare(vw * 0.5 + (336 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (58 * cellH - vh * 0.5) * pullScale + jy, 72, "255,14,38", 0.96 * kIn);
+          // Ultra-brief optical PDK upshift shutter flash on shift peaks (physical punch!)
+          if (shiftKick > 0.55) {
+            ctx.fillStyle = `rgba(255,255,255,${((shiftKick - 0.55) * 0.10).toFixed(3)})`;
+            ctx.fillRect(0, 0, vw, vh);
+          }
           drawMidnightRain(kIn * 0.90, 0.85 + overdrive * 0.72);
 
           // Authentic TITANIUM-BLUE -> AMBER -> WHITE exhaust overrun flame jet on PDK upshifts & pops!
@@ -1139,19 +1215,26 @@
             }
           }
 
-          // Actual upside-down rippling wet-asphalt reflection of the 360×120 rear 911 (just like the real photo!)
+          // Actual upside-down rippling wet-asphalt reflection of the 360×120 rear 911 + crimson lightbar wet smear!
           if (chaseU >= 0.08) {
             ctx.save();
-            const slices = 14;
+            const slices = 16;
             for (let s = 0; s < slices; s++) {
               const sy = tireY + s * cellH * 1.45;
               if (sy > vh - cellH * 3) break;
               const srcY = Math.max(0, (99 / ROWS) * ch - (s + 1) * cellH * 2.2);
               const ripple = Math.sin(timeSec * 10 + s * 1.1) * (0.8 + s * 0.35);
-              ctx.globalAlpha = fadeOut * lerp(0.32, 0.03, s / slices);
+              ctx.globalAlpha = fadeOut * lerp(0.36, 0.03, s / slices);
               ctx.drawImage(imgRear180Road, 0, (srcY / ch) * bufH, bufW, (cellH * 2.2 / ch) * bufH, cx0 + ripple, sy, cw, cellH * 1.45);
             }
             ctx.restore();
+            // Wet-asphalt red LED lightbar mirror shimmer directly below widebody rear tires
+            for (let rRow = 0; rRow < 3; rRow++) {
+              const ry = tireY + (3.2 + rRow * 2.2) * cellH;
+              if (ry > vh - cellH * 6) break;
+              const ripple = Math.sin(timeSec * 11 + rRow * 1.7) * cellW * 2.2;
+              drawGlyphFlare(vpX + ripple + jx, ry, Math.round((88 - rRow * 18) * chaseZoom), "255,17,40", fadeOut * (0.28 - rRow * 0.07));
+            }
           }
 
           // Razor-sharp 360×120 dead-rear Porsche 911 (zero clutter drawn over the car!)
@@ -1191,13 +1274,15 @@
           }
           drawMidnightRain(fadeOut * 0.90, 0.22);
 
-          // TWIN AUTHENTIC TITANIUM-BLUE -> AMBER -> WHITE OVERRUN AFTERBURNER FLAME PLUMES!
+          // TWIN ASYMMETRIC FLAT-6 FIERY SPARK-COLORED EXHAUST PLUMES (white-hot -> amber -> orange-red)
           for (const side of [-1, 1]) {
             const pipeX = vpX + side * (44 / COLS) * cw + jx;
             const pipeY = cy0 + (86 / ROWS) * ch;
-            const jetLen = Math.round(22 + rapC * 38);
-            drawTitaniumFlame(pipeX, pipeY, jetLen, 0.86 + rapC * 0.14, fadeOut);
-            drawTitaniumFlame(pipeX, pipeY + cellH * 1.15, Math.round(jetLen * 0.68), 0.70 + rapC * 0.25, fadeOut);
+            const asym = Math.pow(Math.max(0, Math.sin(timeSec * 22.0 + (side < 0 ? 0.0 : 1.15))), 5.0) * fadeOut;
+            const pulse = Math.max(rapC, asym);
+            const jetLen = Math.round(24 + pulse * 40);
+            drawTitaniumFlame(pipeX, pipeY, jetLen, 0.88 + pulse * 0.12, fadeOut);
+            drawTitaniumFlame(pipeX, pipeY + cellH * 1.15, Math.round(jetLen * 0.72), 0.72 + pulse * 0.25, fadeOut);
           }
           for (let i = 0; i < SPARKS.length; i++) {
             const sp = SPARKS[i];
@@ -1239,11 +1324,16 @@
             }
           }
           drawTunnelBokeh(k * 0.48, timeSec);
+          // Brushed-platinum diagonal glint sweeping across RAVICHANDRAA title band
+          const platX = vw * (0.16 + ((timeSec * 0.24) % 1) * 0.68);
+          drawGlyphFlare(platX, vh * 0.30, 38, "255,255,255", 0.42 * k);
+          // Expanding pure-symbol editorial framing bars behind the crimson 911 badge
+          const barHalf = Math.round(lerp(18, 74, smooth(0.88, 0.96, p)));
+          drawGlyphFlare(vw * 0.5, vh * 0.72, barHalf, "228,230,234", 0.78 * k);
           const glintX = vw * (0.28 + ((timeSec * 0.28) % 1) * 0.44);
-          drawGlyphFlare(glintX, vh * 0.72, 56, "228,230,234", 0.80 * k);
-          drawGlyphFlare(vw - glintX, vh * 0.72, 28, "255,255,255", 0.72 * k);
+          drawGlyphFlare(vw - glintX, vh * 0.72, 26, "255,255,255", 0.74 * k);
           // Subtle crimson accent line directly under 911 badge (Porsche Motorsport editorial feel)
-          drawGlyphFlare(vw * 0.5, vh * 0.75, 36, "255,20,42", 0.62 * k);
+          drawGlyphFlare(vw * 0.5, vh * 0.75, 38, "255,17,40", 0.66 * k);
         }
 
         drawMinimalFrame(p, slowAmt, rpmPct);
