@@ -78,8 +78,8 @@ Jump directly to any moment using `?p=<0.0..1.0>`:
 
 ## Technical Highlights
 
-- **Pure-Glyph Purity Guarantee** — Verified in CI on every push: `RAMP` (`" .:-=+*19#%@"`) and `STORM_CHARS` (`".:-=+*#%@91"`) contain zero alphabetic characters, and the renderer uses zero `createRadialGradient`, `createLinearGradient`, `createPattern`, `quadraticCurveTo`, `ctx.stroke(`, or `ctx.arc(` calls.
-- **Native-DPI Offscreen Baking** — `240 × 80` monochrome luminance matrices baked at exact device pixel ratio for razor-sharp OLED clarity at 60 FPS, with surgical `maxRow` cropping so no studio-floor artifacts ever appear.
+- **Pure-Glyph Purity Guarantee** — Verified in CI on every push: `RAMP` (`" .',:;-~=+<>!?/()[]19#%@"`) and `STORM_CHARS` (`".:-=+*#%@91"`) contain zero alphabetic characters, and the renderer uses zero `createRadialGradient`, `createLinearGradient`, `createPattern`, `quadraticCurveTo`, `ctx.stroke(`, or `ctx.arc(` calls.
+- **HD `360 × 120` Leica Micro-ASCII** — `43,200` native-DPI cells (`2.25×` higher resolution) with `4×4` Bayer ordered micro-dither for silky photographic 3D shading and zero horizontal zebra banding, plus exact pixel-verified Porsche LED lightbar (`r = 54`) and quad-LED PDLS headlight domes.
 - **Time-Dilated Physics** — Accumulated `roadDist`, `wheelAng`, `chaseDist`, and `rainDist` integrate against `timeScale` for seamless slow-motion ramps with zero phase jumps.
 - **Zero Dependencies** — Everything needed to run lives inside a single self-contained [`index.html`](index.html) (`assets/` is used solely for README showcase previews).
 

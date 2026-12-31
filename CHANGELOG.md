@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-31
+
+### Changed
+- **HD `360 × 120` Micro-ASCII Engine (`43,200` cells — `2.25×` higher resolution):** Upgraded from chunky `240 × 80` to razor-fine `360 × 120` native-DPI cells so mirrors, quad-LED PDLS domes, hood NACA ducts, oval exhaust rims, rear decklid louvers, and round wheels render with photographic clarity.
+- **Zero-Banding `4×4` Bayer Ordered Dither + 23-Step Optical Ramp:** Replaced banded 12-step ramp with smooth `" .',:;-~=+<>!?/()[]19#%@"` ramp (strictly special characters + `9`/`1`, zero letters) and true Leica black-point contrast curve (`lerp(24, 255, pow(lum, 1.04))`).
+- **Exact Pixel-Verified `rear180` LED Lightbar:** Moved crimson/hot-white Porsche 992 full-width LED lightbar to its true measured row `r = 54` (`c = 78..281`) instead of hitting the rear window/fenders.
+- **Luxury Minimalist Composition:** Removed clutter overlapping the car body (boxy gantry beams, text across bumper, stray sky triangles) and replaced with clean restrained wet-asphalt reflection, subtle road edges strictly outside widebody tires, and embers aligned to the actual oval dual tailpipes.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added
