@@ -59,9 +59,10 @@
       const AUTO_MS = 18000;
       const HOLD_SEC = 8.5;
 
-      // Smooth optical-density ramp — strictly special chars + 9/1 (zero A-Z / a-z letters!)
+      // Heavy 911 DNA everywhere — strictly special chars + 9/1 (zero A-Z / a-z letters!)
       const RAMP = " .',:;-~=+<>!?/()[]19#%@";
-      const STORM_CHARS = ".:-=+*#%@91";
+      const STORM_CHARS = "911911911/-=*<>#";
+      const SEQ_911 = ["9", "1", "1"];
       const MONO = '"JetBrains Mono","Cascadia Code","SF Mono",Consolas,"Courier New",monospace';
 
       // 4×4 Bayer ordered dither matrix normalized [-0.5 .. +0.5] for silky gradients
@@ -262,21 +263,26 @@
 
             let ch;
             if (opts.finaleRed && isRed) {
-              ch = ((c + r) & 1) ? "9" : "1";
+              ch = SEQ_911[(c + r) % 3];
             } else if (isHotRed) {
               ch = "=";
             } else if (isRed) {
-              ch = (r === 54 || c % 2 === 0) ? "9" : "1";
+              ch = SEQ_911[(c + r) % 3];
+            } else if (lum >= 0.52) {
+              // Weave literal repeating '911' DNA straight across metallic hood/roof/fender highlights!
+              // Preserves 100% HD photographic shape via Bayer brightness modulation.
+              const d = BAYER4[br + (c & 3)] * 0.04;
+              ch = (lum + d > 0.54) ? SEQ_911[(c + r * 2) % 3] : RAMP[clamp(Math.round(clamp(lum + d, 0, 1) * rLen), 1, rLen)];
             } else {
-              // 4×4 Bayer micro-dither across 23-step ramp = silky photorealistic shading, ZERO zebra banding!
+              // 4×4 Bayer micro-dither across shadow/midtone contours = silky photorealistic 3D depth!
               const d = BAYER4[br + (c & 3)] * 0.042;
               const idx = clamp(Math.round(clamp(lum + d, 0, 1) * rLen), 1, rLen);
               ch = RAMP[idx];
             }
 
-            // True Leica monochrome tonal curve: deep obsidian darks -> crisp metallic silver highlights
-            const shade = Math.pow(lum, 1.04);
-            const v = Math.min(255, Math.round(lerp(24, 255, shade)));
+            // Aggressive Leica high-contrast tonal curve: obsidian void -> blazing GT-Silver ridges!
+            const shade = Math.pow(lum, 0.96);
+            const v = Math.min(255, Math.round(lerp(28, 255, shade)));
             const key = isHotRed ? "HR" : (isRed ? "R" : (isIce ? "ICE" : (v & 0xf8)));
             let list = buckets.get(key);
             if (!list) { list = []; buckets.set(key, list); }
@@ -286,14 +292,14 @@
 
         for (const [key, list] of buckets) {
           if (key === "HR") octx.fillStyle = "#fff2f4";
-          else if (key === "R") octx.fillStyle = "#ff2638";
+          else if (key === "R") octx.fillStyle = "#ff182c";
           else if (key === "ICE") octx.fillStyle = "#e2f2ff";
           else {
-            // Subtle cool GT-Silver metallic tint
+            // Sharp cold titanium GT3 RS shading
             const t = key / 255;
             const cr = Math.round(lerp(key * 0.90, key, t));
             const cg = Math.round(lerp(key * 0.95, key, t));
-            const cb = Math.min(255, Math.round(key * 1.03));
+            const cb = Math.min(255, Math.round(key * 1.04));
             octx.fillStyle = `rgb(${cr},${cg},${cb})`;
           }
           for (let i = 0; i < list.length; i += 3) {
@@ -330,27 +336,28 @@
       for (let c = 0; c < 100; c++) SKYLINE.push(Math.floor(5 + seedRand(c * 17) * 12));
 
       const STREAKS = [];
-      for (let i = 0; i < 42; i++) {
-        const top = i < 24;
+      for (let i = 0; i < 54; i++) {
+        const top = i < 32;
         const y = top ? (0.04 + seedRand(i * 19) * 0.24) : (0.86 + seedRand(i * 23) * 0.11);
         STREAKS.push({
           x: seedRand(i * 31), y,
-          len: 0.06 + seedRand(i * 41) * 0.14,
-          spd: 2.6 + seedRand(i * 53) * 4.8,
-          red: i % 5 === 0,
+          len: 0.08 + seedRand(i * 41) * 0.18,
+          spd: 3.4 + seedRand(i * 53) * 5.8,
+          red: i % 3 === 0,
+          hero911: i % 2 === 0,
         });
       }
       const RAIN = [];
-      for (let i = 0; i < 58; i++) {
-        RAIN.push({ x: seedRand(i * 23), y: seedRand(i * 41), spd: 1.3 + seedRand(i * 61) * 1.7, bright: i % 5 === 0 });
+      for (let i = 0; i < 64; i++) {
+        RAIN.push({ x: seedRand(i * 23), y: seedRand(i * 41), spd: 1.5 + seedRand(i * 61) * 2.0, bright: i % 4 === 0 });
       }
       const SPARKS = [];
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 42; i++) {
         SPARKS.push({
           phase: seedRand(i * 13 + 3),
-          dy: (seedRand(i * 29 + 1) - 0.5) * 4.2,
-          spd: 1.8 + seedRand(i * 37) * 2.4,
-          ch: i % 3 === 0 ? "*" : i % 3 === 1 ? "9" : ".",
+          dy: (seedRand(i * 29 + 1) - 0.5) * 5.2,
+          spd: 2.2 + seedRand(i * 37) * 3.0,
+          ch: i % 4 === 0 ? "*" : (i % 4 === 1 ? "9" : "1"),
         });
       }
       const SPRAY = [];
@@ -523,7 +530,7 @@
         }
       }
 
-      // Razor-thin pure special-character + 9/1 horizontal lens glint
+      // Razor-sharp aggressive '911' horizontal lens flare
       function drawGlyphFlare(x, y, colsHalf, rgb, alpha) {
         if (alpha <= 0.02) return;
         ctx.font = `700 ${fontSize}px ${MONO}`;
@@ -531,9 +538,9 @@
         ctx.textBaseline = "middle";
         for (let dx = -colsHalf; dx <= colsHalf; dx++) {
           const dist = Math.abs(dx) / Math.max(1, colsHalf);
-          const a = alpha * Math.pow(1 - dist, 1.8);
+          const a = alpha * Math.pow(1 - dist, 1.55);
           if (a < 0.04) continue;
-          const ch = dist < 0.08 ? "=" : (dist < 0.45 ? "-" : ".");
+          const ch = dist < 0.06 ? "*" : (Math.abs(dx) % 6 < 3 && dist < 0.55 ? SEQ_911[Math.abs(dx) % 3] : (dist < 0.45 ? "=" : "-"));
           ctx.fillStyle = `rgba(${rgb},${Math.min(1, a).toFixed(2)})`;
           ctx.fillText(ch, x + dx * cellW, y);
         }
@@ -711,11 +718,11 @@
           ctx.drawImage(turnImages[i1], ox0, oy0, ow, oh);
           ctx.globalAlpha = 1;
 
-          // Subtle single-ring rotating showroom platform line cleanly around base
+          // Aggressive 911 showroom turntable ring cleanly around base
           const ttCx = vw * 0.5 + pxShift, ttCy = vh * 0.77 + pyShift;
           const ttRx = vw * 0.40 * dolly, ttRy = vh * 0.075 * dolly;
           const spin = orbitU * Math.PI * 2;
-          ctx.font = `400 ${fontSize}px ${MONO}`;
+          ctx.font = `700 ${fontSize}px ${MONO}`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           for (let s = 0; s < 96; s++) {
@@ -724,10 +731,11 @@
             const px = ttCx + Math.cos(ang) * ttRx;
             const py = ttCy + sinA * ttRy;
             if (sinA < 0.05 && Math.abs(px - ttCx) < vw * 0.28 * dolly) continue;
-            const a = lerp(0.14, 0.56, (sinA + 1) * 0.5);
+            const a = lerp(0.18, 0.72, (sinA + 1) * 0.5);
+            const is911 = (s % 6 < 3);
             const tick = s % 12 === 0;
-            ctx.fillStyle = tick ? `rgba(255,38,54,${a.toFixed(2)})` : `rgba(185,205,232,${a.toFixed(2)})`;
-            ctx.fillText(tick ? "+" : "-", px, py);
+            ctx.fillStyle = tick ? `rgba(255,24,44,${a.toFixed(2)})` : (is911 ? `rgba(232,242,255,${a.toFixed(2)})` : `rgba(175,196,224,${(a * 0.7).toFixed(2)})`);
+            ctx.fillText(tick ? "+" : (is911 ? SEQ_911[s % 3] : "="), px, py);
           }
         } else if (p < 0.72) {
           // ── Act 4A/4B: Clean Photorealistic Night Highway Sprint + Bullet-Time (90° Side) ──
@@ -742,13 +750,13 @@
 
           const shiftKick = (
             Math.exp(-Math.pow((p - 0.51) / 0.008, 2)) +
-            Math.exp(-Math.pow((p - 0.58) / 0.008, 2)) * 1.1 +
-            Math.exp(-Math.pow((p - 0.65) / 0.008, 2)) * 1.2
+            Math.exp(-Math.pow((p - 0.58) / 0.008, 2)) * 1.2 +
+            Math.exp(-Math.pow((p - 0.65) / 0.008, 2)) * 1.4
           ) * runAmt;
-          const dramaZoom = Math.sin(clamp((p - 0.58) / 0.13, 0, 1) * Math.PI) * 0.08;
-          const jx = runAmt * Math.sin(simTime * 46) * (2.0 + overdrive * 1.5) * speedRamp + shiftKick * 7.0 + pxShift * 0.5;
-          const jy = runAmt * Math.sin(simTime * 38) * (0.8 + overdrive * 0.6) * speedRamp - shiftKick * 2.0 + pyShift * 0.5;
-          const pullScale = 1.0 + launchU * 0.03 + dramaZoom + shiftKick * 0.015;
+          const dramaZoom = Math.sin(clamp((p - 0.58) / 0.13, 0, 1) * Math.PI) * 0.10;
+          const jx = runAmt * Math.sin(simTime * 54) * (2.6 + overdrive * 2.2) * speedRamp + shiftKick * 12.0 + pxShift * 0.5;
+          const jy = runAmt * Math.sin(simTime * 44) * (1.0 + overdrive * 0.8) * speedRamp - shiftKick * 3.0 + pyShift * 0.5;
+          const pullScale = 1.0 + launchU * 0.035 + dramaZoom + shiftKick * 0.02;
 
           ctx.font = `400 ${fontSize}px ${MONO}`;
           ctx.textAlign = "center";
@@ -787,13 +795,16 @@
             ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx, (vh - dh) * 0.5 + jy, dw, dh);
             ctx.restore();
 
-            // Clean rushing road lane dashes strictly beneath tires
-            const dashShift = (roadDist * 110) % 28;
+            // Aggressive rushing ==911== road lane dashes strictly beneath tires
+            const dashShift = (roadDist * 130) % 24;
             for (let c = 0; c < COLS; c++) {
-              const m = Math.floor((c - dashShift + 280000) % 28);
+              const m = Math.floor((c - dashShift + 240000) % 24);
               if (m < 10) {
-                ctx.fillStyle = `rgba(225, 236, 255, ${(kIn * 0.55).toFixed(2)})`;
-                ctx.fillText("=", (c + 0.5) * cellW, roadY + cellH * 2.5);
+                ctx.fillStyle = (m >= 3 && m <= 5)
+                  ? `rgba(255, 28, 46, ${(kIn * 0.88).toFixed(2)})`
+                  : `rgba(232, 242, 255, ${(kIn * 0.68).toFixed(2)})`;
+                const ch = m === 3 ? "9" : (m === 4 || m === 5) ? "1" : "=";
+                ctx.fillText(ch, (c + 0.5) * cellW, roadY + cellH * 2.6);
               }
             }
             ctx.fillStyle = `rgba(140, 158, 185, ${(kIn * 0.28).toFixed(2)})`;
@@ -802,11 +813,13 @@
             }
           }
 
-          // Motion-echo afterimage on upshifts & peak overdrive
-          const echo = (overdrive * 0.7 + shiftKick) * kIn;
-          if (echo > 0.15) {
-            ctx.globalAlpha = Math.min(0.16, echo * 0.14);
+          // Double aggressive motion-echo velocity afterimages on overdrive & upshifts!
+          const echo = (overdrive * 0.9 + shiftKick * 1.2) * kIn;
+          if (echo > 0.14) {
+            ctx.globalAlpha = Math.min(0.22, echo * 0.18);
             ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx + cellW * 6, (vh - dh) * 0.5 + jy, dw, dh);
+            ctx.globalAlpha = Math.min(0.11, echo * 0.09);
+            ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx + cellW * 12, (vh - dh) * 0.5 + jy, dw, dh);
           }
 
           if (kIn < 1) {
@@ -817,34 +830,37 @@
           ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx, (vh - dh) * 0.5 + jy, dw, dh);
           ctx.globalAlpha = 1;
 
-          // Subtle nose headlight flare + blazing rear taillight trail
-          drawGlyphFlare(vw * 0.5 + (24 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (62 * cellH - vh * 0.5) * pullScale + jy, 24, "220,238,255", 0.45 * kIn);
-          drawGlyphFlare(vw * 0.5 + (336 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (58 * cellH - vh * 0.5) * pullScale + jy, 34, "255,38,54", 0.72 * kIn);
-          drawMidnightRain(kIn * 0.75, 0.55 + overdrive * 0.45);
+          // Fierce nose Xenon flare + blazing blood-red 911 taillight trail
+          drawGlyphFlare(vw * 0.5 + (24 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (62 * cellH - vh * 0.5) * pullScale + jy, 30, "220,238,255", 0.58 * kIn);
+          drawGlyphFlare(vw * 0.5 + (336 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (58 * cellH - vh * 0.5) * pullScale + jy, 48, "255,24,44", 0.88 * kIn);
+          drawMidnightRain(kIn * 0.82, 0.65 + overdrive * 0.55);
 
-          // Minimal clean speed blades strictly in upper sky & far bottom
+          // Aggressive ---911--> white & blood-red speed blades strictly in sky & far bottom
           if (runAmt > 0.04) {
-            ctx.font = `400 ${fontSize}px ${MONO}`;
+            ctx.font = `700 ${fontSize}px ${MONO}`;
             for (let i = 0; i < STREAKS.length; i++) {
               const st = STREAKS[i];
-              const headX = ((st.x + roadDist * st.spd * 0.34) % 1 + 1) % 1;
+              const headX = ((st.x + roadDist * st.spd * 0.38) % 1 + 1) % 1;
               const py = st.y * vh, x0 = headX * vw;
-              const seg = Math.max(4, Math.floor((st.len * (1 + overdrive * 0.5) * vw) / (cellW * 2.2)));
-              ctx.fillStyle = st.red ? `rgba(255,38,54,${(runAmt * 0.42).toFixed(2)})` : `rgba(215,228,248,${(runAmt * 0.28).toFixed(2)})`;
+              const seg = Math.max(5, Math.floor((st.len * (1 + overdrive * 0.6 + shiftKick * 0.3) * vw) / (cellW * 2.0)));
+              ctx.fillStyle = st.red ? `rgba(255,24,44,${(runAmt * 0.72).toFixed(2)})` : `rgba(232,242,255,${(runAmt * 0.44).toFixed(2)})`;
               for (let k = 0; k < seg; k++) {
-                const px = ((x0 - k * cellW * 2.2) % vw + vw) % vw;
+                const px = ((x0 - k * cellW * 2.0) % vw + vw) % vw;
                 if (py > vh * 0.88 && px > vw * 0.78) continue;
-                ctx.fillText("-", px, py);
+                const ch = st.hero911
+                  ? (k === 0 ? ">" : k === 1 ? "1" : k === 2 ? "1" : k === 3 ? "9" : "-")
+                  : (k === 0 ? ">" : "=");
+                ctx.fillText(ch, px, py);
               }
             }
-            // Exhaust sparks & water spray behind rear tire (suspend in bullet-time!)
+            // Violent amber-to-crimson 911* exhaust backfire bursts!
             for (let i = 0; i < SPARKS.length; i++) {
               const sp = SPARKS[i];
-              const age = (sp.phase + roadDist * sp.spd * 0.26 + simTime * 0.14 * slowAmt) % 1;
-              const px = vw * 0.5 + ((332 + age * 26) * cellW - vw * 0.5) * pullScale + jx;
-              const py = vh * 0.5 + ((75 + sp.dy * age) * cellH - vh * 0.5) * pullScale + jy;
+              const age = (sp.phase + roadDist * sp.spd * 0.30 + simTime * 0.14 * slowAmt) % 1;
+              const px = vw * 0.5 + ((330 + age * (36 + shiftKick * 16)) * cellW - vw * 0.5) * pullScale + jx;
+              const py = vh * 0.5 + ((74 + sp.dy * age * (1 + shiftKick * 0.5)) * cellH - vh * 0.5) * pullScale + jy;
               if (px > vw) continue;
-              ctx.fillStyle = `rgba(255,${Math.floor(lerp(220, 42, age))},36,${((1 - age) * runAmt * 0.85).toFixed(2)})`;
+              ctx.fillStyle = `rgba(255,${Math.floor(lerp(240, 24, age))},30,${((1 - age) * runAmt * 0.96).toFixed(2)})`;
               ctx.fillText(sp.ch, px, py);
             }
             for (let i = 0; i < SPRAY.length; i++) {
@@ -906,10 +922,13 @@
               ctx.fillText(".", vpX - halfW + cellW * 2, y);
               ctx.fillText(".", vpX + halfW - cellW * 2, y);
             }
-            // Subtle center dashes strictly WELL BELOW the car reflection
+            // Aggressive crimson-accented 911 center dashes strictly WELL BELOW the car reflection
             if (y > tireY + vh * 0.14 && i % 2 === 0) {
-              ctx.fillStyle = `rgba(195, 210, 232, ${(a * 0.45).toFixed(2)})`;
-              ctx.fillText("=", vpX, y);
+              ctx.fillStyle = `rgba(255, 28, 46, ${(a * 0.78).toFixed(2)})`;
+              ctx.fillText("9", vpX - cellW * 1.4, y);
+              ctx.fillStyle = `rgba(242, 248, 255, ${(a * 0.72).toFixed(2)})`;
+              ctx.fillText("1", vpX, y);
+              ctx.fillText("1", vpX + cellW * 1.4, y);
             }
           }
 
@@ -941,22 +960,22 @@
           }
           ctx.globalAlpha = 1;
 
-          // Razor-thin crimson LED lightbar flare aligned to EXACT row 54!
-          drawGlyphFlare(vpX + jx, lightY, Math.round(98 * chaseZoom), "255,38,54", 0.62 * fadeOut);
+          // Fierce laser-crimson '911' LED lightbar flare aligned to EXACT row 54!
+          drawGlyphFlare(vpX + jx, lightY, Math.round(126 * chaseZoom), "255,24,44", 0.88 * fadeOut);
           if (slowAmt > 0.25) {
             const scanX = vpX + Math.sin(timeSec * 3.8) * (76 / COLS) * cw;
-            drawGlyphFlare(scanX, lightY, 14, "255,238,242", slowAmt * 0.85 * fadeOut);
+            drawGlyphFlare(scanX, lightY, 18, "255,238,242", slowAmt * 0.94 * fadeOut);
           }
-          drawMidnightRain(fadeOut * 0.60, 0.12);
+          drawMidnightRain(fadeOut * 0.72, 0.16);
 
-          // Subtle real exhaust embers from the actual oval left & right diffuser pipes
+          // Furious twin exhaust flame & 911* ember bursts from the actual oval diffuser pipes
           for (let i = 0; i < SPARKS.length; i++) {
             const sp = SPARKS[i];
-            const age = (sp.phase + chaseDist * sp.spd * 0.35 + simTime * 0.12 * slowAmt) % 1;
+            const age = (sp.phase + chaseDist * sp.spd * 0.38 + simTime * 0.12 * slowAmt) % 1;
             const side = i % 2 === 0 ? -1 : 1;
-            const px = vpX + side * ((44 / COLS) * cw + age * vw * 0.03) + sp.dy * 2.5 * age + jx;
-            const py = cy0 + (86 / ROWS) * ch + age * vh * 0.10;
-            ctx.fillStyle = `rgba(255,${Math.floor(lerp(205, 42, age))},38,${((1 - age) * fadeOut * 0.62).toFixed(2)})`;
+            const px = vpX + side * ((44 / COLS) * cw + age * vw * 0.045) + sp.dy * 3.2 * age + jx;
+            const py = cy0 + (86 / ROWS) * ch + age * vh * 0.13;
+            ctx.fillStyle = `rgba(255,${Math.floor(lerp(240, 24, age))},30,${((1 - age) * fadeOut * 0.92).toFixed(2)})`;
             ctx.fillText(sp.ch, px, py);
           }
         } else {
