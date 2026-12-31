@@ -47,11 +47,12 @@
       "use strict";
 
       /* ══════════════════════════════════════════════════════════════════
-       *  RAVICHANDRAA 911 — v3.0.0 DIABLO 911 (MONSTER GT3 RS ENGINE)
+       *  RAVICHANDRAA 911 — v4.0.0 SPORT PLUS (AUTHENTIC GT3 RS EDITION)
        *  - HD 360×120 photorealistic Leica micro-ASCII (43,200 cells)
-       *  - Blood-red Demon PDLS eyes + chromatic split shockwaves
-       *  - Jagged crimson lightning arcs + hellfire ember storm
-       *  - Twin afterburner RAPPAPAPA anti-lag flames + optional WebAudio
+       *  - Real ice-white / xenon-blue 4-point HD Matrix LED headlights
+       *  - Night tunnel speed-ramp strobes + PDK shift-light redline bar
+       *  - Authentic titanium-blue / amber / white exhaust overrun flames
+       *  - Crimson reserved strictly for Porsche rear lightbar, brakes & 911
        * ══════════════════════════════════════════════════════════════════ */
 
       const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -250,31 +251,34 @@
               isRed = true;
             }
 
-            // DEMON BLOOD-RED PDLS headlights on front & nose (predator stare!)
-            if (opts.frontXenon && lum > 0.44) {
+            // AUTHENTIC Porsche 992 4-Point HD Matrix LED Xenon headlights (ice-white + cool blue halo, NEVER red!)
+            let isIceCore = false;
+            if (opts.frontXenon && lum > 0.34) {
               const dL = ((c - EYE_L.cx) / EYE_L.rx) ** 2 + ((r - EYE_L.cy) / EYE_L.ry) ** 2;
               const dR = ((c - EYE_R.cx) / EYE_R.rx) ** 2 + ((r - EYE_R.cy) / EYE_R.ry) ** 2;
-              if (dL < 1.38 || dR < 1.38) {
-                isRed = true;
-                if (lum > 0.86) isHotRed = true;
+              if (dL < 1.32 || dR < 1.32) {
+                isIce = true;
+                if (lum > 0.72) isIceCore = true;
               }
-            } else if (opts.sideTail === "L" && c <= 52 && r >= 56 && r <= 69 && lum > 0.50) {
-              isRed = true;
-              if (lum > 0.84) isHotRed = true;
-            } else if (opts.sideTail === "R" && c >= 308 && r >= 56 && r <= 69 && lum > 0.50) {
-              isRed = true;
-              if (lum > 0.84) isHotRed = true;
+            } else if (opts.sideTail === "L" && c <= 52 && r >= 56 && r <= 69 && lum > 0.44) {
+              isIce = true;
+              if (lum > 0.76) isIceCore = true;
+            } else if (opts.sideTail === "R" && c >= 308 && r >= 56 && r <= 69 && lum > 0.44) {
+              isIce = true;
+              if (lum > 0.76) isIceCore = true;
             }
 
             let ch;
             if (opts.finaleRed && isRed) {
               ch = SEQ_911[(c + r) % 3];
+            } else if (isIceCore) {
+              ch = "*";
             } else if (isHotRed) {
               ch = "*";
             } else if (isRed) {
               ch = SEQ_911[(c + r) % 3];
             } else if (lum >= 0.30) {
-              // BRUTAL '911' saturation across EVERY sculpted panel, crease, wheel & louver!
+              // Heavy authentic '911' DNA woven across sculpted panels, creases, louvers & wheels
               const d = BAYER4[br + (c & 3)] * 0.04;
               ch = (lum + d > 0.31) ? SEQ_911[(c + r * 2) % 3] : RAMP[clamp(Math.round(clamp(lum + d, 0, 1) * rLen), 1, rLen)];
             } else {
@@ -283,10 +287,10 @@
               ch = RAMP[idx];
             }
 
-            // Sinister high-contrast Leica steel curve: obsidian void -> blazing razor ridges!
-            const shade = Math.pow(lum, 0.90);
+            // Crisp Porsche GT-Silver / Leica Monochrome metallic curve: obsidian void -> liquid titanium!
+            const shade = Math.pow(lum, 0.91);
             const v = Math.min(255, Math.round(lerp(24, 255, shade)));
-            const key = isHotRed ? "HR" : (isRed ? "R" : (isIce ? "ICE" : (v & 0xf8)));
+            const key = isHotRed ? "HR" : (isRed ? "R" : (isIceCore ? "ICEC" : (isIce ? "ICE" : (v & 0xf8))));
             let list = buckets.get(key);
             if (!list) { list = []; buckets.set(key, list); }
             list.push(ch, (c + 0.5) * cellW, py);
@@ -295,14 +299,15 @@
 
         for (const [key, list] of buckets) {
           if (key === "HR") octx.fillStyle = "#fff5f7";
-          else if (key === "R") octx.fillStyle = "#ff001e";
-          else if (key === "ICE") octx.fillStyle = "#e8f5ff";
+          else if (key === "R") octx.fillStyle = "#ff0d28";
+          else if (key === "ICEC") octx.fillStyle = "#ffffff";
+          else if (key === "ICE") octx.fillStyle = "#8cd0ff";
           else {
-            // Sinister blood-tinted cold gunmetal shadows -> blazing razor titanium highlights
+            // Authentic Porsche GT-Silver Metallic: cool blue-slate shadows -> bright pure titanium highlights
             const t = key / 255;
-            const cr = Math.min(255, Math.round(lerp(key * 0.92, key * 1.04, t)));
-            const cg = Math.round(lerp(key * 0.88, key, t * t));
-            const cb = Math.round(lerp(key * 0.96, key * 1.02, t));
+            const cr = Math.round(lerp(key * 0.88, key * 0.99, t));
+            const cg = Math.round(lerp(key * 0.93, key * 1.00, t));
+            const cb = Math.min(255, Math.round(lerp(key * 1.05, key * 1.03, t)));
             octx.fillStyle = `rgb(${cr},${cg},${cb})`;
           }
           for (let i = 0; i < list.length; i += 3) {
@@ -339,37 +344,40 @@
       for (let c = 0; c < 100; c++) SKYLINE.push(Math.floor(5 + seedRand(c * 17) * 12));
 
       const STREAKS = [];
-      for (let i = 0; i < 108; i++) {
-        const top = i < 64;
+      for (let i = 0; i < 112; i++) {
+        const top = i < 68;
         const y = top ? (0.04 + seedRand(i * 19) * 0.25) : (0.84 + seedRand(i * 23) * 0.13);
+        const mod = i % 5;
         STREAKS.push({
           x: seedRand(i * 31), y,
-          len: 0.12 + seedRand(i * 41) * 0.26,
-          spd: 5.2 + seedRand(i * 53) * 8.4,
-          red: i % 3 !== 2,
+          len: 0.14 + seedRand(i * 41) * 0.28,
+          spd: 5.4 + seedRand(i * 53) * 8.8,
+          // Authentic night highway/tunnel streak colors: cool xenon white-blue, sodium amber & subtle rear carmine
+          kind: mod === 0 ? "ice" : (mod === 1 ? "white" : (mod === 2 ? "amber" : (mod === 3 ? "white" : "red"))),
           hero911: i % 2 === 0,
         });
       }
       const RAIN = [];
-      for (let i = 0; i < 84; i++) {
-        RAIN.push({ x: seedRand(i * 23), y: seedRand(i * 41), spd: 2.0 + seedRand(i * 61) * 2.8, bright: i % 3 === 0 });
+      for (let i = 0; i < 88; i++) {
+        RAIN.push({ x: seedRand(i * 23), y: seedRand(i * 41), spd: 2.2 + seedRand(i * 61) * 3.0, bright: i % 3 === 0 });
       }
       const SPARKS = [];
-      for (let i = 0; i < 96; i++) {
+      for (let i = 0; i < 92; i++) {
         SPARKS.push({
           phase: seedRand(i * 13 + 3),
-          dy: (seedRand(i * 29 + 1) - 0.5) * 10.5,
-          spd: 3.2 + seedRand(i * 37) * 4.4,
+          dy: (seedRand(i * 29 + 1) - 0.5) * 9.0,
+          spd: 3.4 + seedRand(i * 37) * 4.6,
           ch: i % 5 === 0 ? "!" : (i % 5 === 1 ? "*" : (i % 5 === 2 ? "9" : (i % 5 === 3 ? "1" : "^"))),
         });
       }
-      const EMBERS = [];
-      for (let i = 0; i < 64; i++) {
-        EMBERS.push({
+      const BOKEH = [];
+      for (let i = 0; i < 46; i++) {
+        BOKEH.push({
           x: seedRand(i * 37 + 9), y: seedRand(i * 43 + 5),
-          spdX: (seedRand(i * 19) - 0.5) * 0.09,
-          spdY: -0.09 - seedRand(i * 67) * 0.16,
-          ch: i % 4 === 0 ? "9" : (i % 4 === 1 ? "1" : (i % 4 === 2 ? "*" : "^")),
+          spdX: -0.06 - seedRand(i * 19) * 0.18,
+          spdY: (seedRand(i * 67) - 0.5) * 0.025,
+          ch: i % 4 === 0 ? "9" : (i % 4 === 1 ? "1" : (i % 4 === 2 ? "*" : ".")),
+          ice: i % 3 !== 0,
         });
       }
       const SPRAY = [];
@@ -542,52 +550,82 @@
         }
       }
 
-      // Pure-glyph jagged lightning arc (evil crimson/white fork tearing through sky)
-      function drawLightningBolt(xStart, yStart, yEnd, seed, alpha, rgb = "255,20,44") {
-        if (alpha <= 0.05 || reducedMotion) return;
-        ctx.font = `700 ${fontSize * 1.15}px ${MONO}`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        let x = xStart;
-        const steps = 16;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const y = lerp(yStart, yEnd, t);
-          const jag = (Math.sin(seed * 17.3 + i * 5.7) * 2.8 + Math.cos(seed * 9.1 + i * 11.3) * 1.8) * cellW;
-          x += jag;
-          const hot = i % 3 === 0;
-          ctx.fillStyle = hot
-            ? `rgba(255,245,248,${Math.min(1, alpha).toFixed(2)})`
-            : `rgba(${rgb},${Math.min(1, alpha * 0.92).toFixed(2)})`;
-          ctx.fillText(hot ? "*" : (i % 2 === 0 ? "/" : "\\"), x, y);
-          if (i % 5 === 2 && i < steps - 2) {
-            ctx.fillStyle = `rgba(${rgb},${(alpha * 0.58).toFixed(2)})`;
-            ctx.fillText(i % 2 === 0 ? "9" : "1", x + (i % 4 === 0 ? cellW * 2.4 : -cellW * 2.4), y + cellH * 1.6);
-          }
-        }
-      }
-
-      // Rising hellfire ember ash drifting across the dark void
-      function drawHellfireEmbers(alpha, tClock) {
+      // Authentic high-speed tunnel bokeh / light-dust rushing horizontally past the frame
+      function drawTunnelBokeh(alpha, tClock) {
         if (alpha <= 0.04 || reducedMotion) return;
         ctx.font = `700 ${fontSize}px ${MONO}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        for (let i = 0; i < EMBERS.length; i++) {
-          const em = EMBERS[i];
-          const px = (((em.x + tClock * em.spdX) % 1) + 1) % 1 * vw;
-          const py = (((em.y + tClock * em.spdY) % 1) + 1) % 1 * vh;
-          const flk = 0.45 + 0.55 * Math.sin(tClock * 9 + i * 1.3);
-          const hot = i % 5 === 0;
-          ctx.fillStyle = hot
-            ? `rgba(255,215,85,${(alpha * flk * 0.85).toFixed(2)})`
-            : `rgba(255,16,38,${(alpha * flk * 0.72).toFixed(2)})`;
-          ctx.fillText(em.ch, px, py);
+        for (let i = 0; i < BOKEH.length; i++) {
+          const bk = BOKEH[i];
+          const px = (((bk.x + tClock * bk.spdX) % 1) + 1) % 1 * vw;
+          const py = (((bk.y + tClock * bk.spdY) % 1) + 1) % 1 * vh;
+          const flk = 0.45 + 0.55 * Math.sin(tClock * 7 + i * 1.1);
+          ctx.fillStyle = bk.ice
+            ? `rgba(170,218,255,${(alpha * flk * 0.52).toFixed(2)})`
+            : `rgba(255,212,140,${(alpha * flk * 0.46).toFixed(2)})`;
+          ctx.fillText(bk.ch, px, py);
         }
       }
 
-      // Optional synthesized Flat-6 GT3 RS rumble + RAPPAPAPA backfire pop (unlocks ONLY on user gesture)
-      let audioCtx = null, engineOsc = null, engineGain = null, lastPopTime = 0;
+      // Authentic Porsche 992 GT3 RS overhead tunnel light-bar strobes (viral night tunnel edit signature!)
+      function drawOverheadTunnelLights(scrollPos, alpha, overdrive) {
+        if (alpha <= 0.03) return;
+        ctx.font = `700 ${fontSize}px ${MONO}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const count = 6;
+        for (let i = 0; i < count; i++) {
+          const u = ((i / count + scrollPos * 0.72) % 1 + 1) % 1;
+          const cx = lerp(vw + 90, -90, u);
+          const halfSpan = Math.round(14 + overdrive * 18);
+          const isWarm = i % 3 === 1;
+          const rgb = isWarm ? "255,208,132" : "212,238,255";
+          const yTop = cellH * 5.2;
+          drawGlyphFlare(cx, yTop, halfSpan, rgb, alpha * (0.55 + overdrive * 0.35));
+          drawGlyphFlare(cx, yTop + cellH * 1.2, Math.round(halfSpan * 0.45), "255,255,255", alpha * 0.65);
+        }
+      }
+
+      // Authentic Sport Plus 9000 RPM GT3 RS Shift-Light Bar (top-center cluster telemetry!)
+      function drawShiftLights(rpmPct, slowAmt, alpha) {
+        if (alpha <= 0.04) return;
+        const n = 15;
+        const cx = vw * 0.5;
+        const y = cellH * 5.5;
+        const step = cellW * 4.2;
+        const lit = Math.round(clamp((rpmPct - 0.35) / 0.62, 0, 1) * n);
+        const redlineFlash = rpmPct > 0.90 && Math.sin(timeSec * 36) > 0;
+        ctx.font = `700 ${Math.max(6.5, fontSize * 1.2)}px ${MONO}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < n; i++) {
+          const x = cx + (i - (n - 1) * 0.5) * step;
+          const distCenter = Math.abs(i - (n - 1) * 0.5) / ((n - 1) * 0.5); // 1 = outer, 0 = center
+          const on = (n - Math.round(distCenter * n)) <= lit;
+          let col;
+          if (!on) col = `rgba(110,130,158,${(0.16 * alpha).toFixed(2)})`;
+          else if (redlineFlash || distCenter < 0.25) col = `rgba(255,34,54,${(0.95 * alpha).toFixed(2)})`;
+          else if (distCenter < 0.58) col = `rgba(255,196,42,${(0.88 * alpha).toFixed(2)})`;
+          else col = `rgba(110,208,255,${(0.82 * alpha).toFixed(2)})`;
+          ctx.fillStyle = col;
+          ctx.fillText(on ? "|" : ".", x, y);
+        }
+        if (slowAmt > 0.35 || redlineFlash) {
+          drawGlyphFlare(cx, y, 22, redlineFlash ? "255,30,48" : "150,214,255", alpha * 0.42);
+        }
+      }
+
+      // Authentic Porsche titanium exhaust overrun flame jet (white core -> amber -> titanium-blue outer!)
+      function drawTitaniumFlame(x, y, colsHalf, power, alpha) {
+        if (power <= 0.06 || alpha <= 0.03) return;
+        drawGlyphFlare(x, y, Math.round(colsHalf * 1.25), "68,168,255", power * alpha * 0.72);
+        drawGlyphFlare(x, y, Math.round(colsHalf * 0.88), "255,164,28", power * alpha * 0.90);
+        drawGlyphFlare(x, y, Math.round(colsHalf * 0.44), "255,253,240", power * alpha * 0.98);
+      }
+
+      // Optional synthesized Flat-6 GT3 RS 9,000 RPM scream + PDK titanium overrun crackle (user-gesture only)
+      let audioCtx = null, engineOsc = null, howlOsc = null, engineGain = null, howlGain = null, lastPopTime = 0;
       function unlockAudio() {
         try {
           if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
@@ -596,17 +634,23 @@
           audioCtx = new AC();
           engineOsc = audioCtx.createOscillator();
           const sub = audioCtx.createOscillator();
+          howlOsc = audioCtx.createOscillator();
           const filt = audioCtx.createBiquadFilter();
           engineGain = audioCtx.createGain();
+          howlGain = audioCtx.createGain();
           engineOsc.type = "sawtooth";
           sub.type = "triangle";
-          engineOsc.frequency.value = 54;
-          sub.frequency.value = 27;
+          howlOsc.type = "sawtooth";
+          engineOsc.frequency.value = 56;
+          sub.frequency.value = 28;
+          howlOsc.frequency.value = 168;
           filt.type = "lowpass";
-          filt.frequency.value = 220;
+          filt.frequency.value = 340;
           engineGain.gain.value = 0.0;
+          howlGain.gain.value = 0.0;
           engineOsc.connect(filt); sub.connect(filt); filt.connect(engineGain); engineGain.connect(audioCtx.destination);
-          engineOsc.start(); sub.start();
+          howlOsc.connect(howlGain); howlGain.connect(audioCtx.destination);
+          engineOsc.start(); sub.start(); howlOsc.start();
         } catch (_) {}
       }
       function triggerBackfireBang(intensity) {
@@ -734,8 +778,13 @@
 
         if (engineOsc && engineGain && audioCtx && audioCtx.state === "running") {
           const active = (p > 0.08 && p < 0.92 && (autoActive || downHeld || upHeld));
-          engineOsc.frequency.setTargetAtTime(48 + rpmPct * 165, audioCtx.currentTime, 0.04);
-          engineGain.gain.setTargetAtTime(active ? (0.045 + rpmPct * 0.065) : 0.0, audioCtx.currentTime, 0.06);
+          engineOsc.frequency.setTargetAtTime(52 + rpmPct * 185, audioCtx.currentTime, 0.04);
+          engineGain.gain.setTargetAtTime(active ? (0.04 + rpmPct * 0.055) : 0.0, audioCtx.currentTime, 0.06);
+          if (howlOsc && howlGain) {
+            howlOsc.frequency.setTargetAtTime(156 + rpmPct * 520, audioCtx.currentTime, 0.04);
+            const highRev = Math.max(0, (rpmPct - 0.55) / 0.45);
+            howlGain.gain.setTargetAtTime(active ? (highRev * highRev * 0.032) : 0.0, audioCtx.currentTime, 0.05);
+          }
         }
 
         const eyeOpen = eyeOpenFactor(p, timeSec);
@@ -748,10 +797,11 @@
         ctx.fillRect(0, 0, vw, vh);
 
         if (p < 0.14) {
-          // ── Act 1: Minimal Pulse Slit -> 3D Z-Depth Storm -> Photorealistic 360×120 Front GT3 ──
+          // ── Act 1: Cool Xenon Slit-Cut -> 3D Z-Depth 911 Tunnel Storm -> Crisp Front GT3 RS ──
           if (p < 0.04) {
             const slit = smooth(0.005, 0.038, p);
-            drawGlyphFlare(vw * 0.5, vh * 0.5, Math.round(lerp(6, 72, easeOutCubic(slit))), "255,38,54", 0.85);
+            drawGlyphFlare(vw * 0.5, vh * 0.5, Math.round(lerp(8, 84, easeOutCubic(slit))), "128,208,255", 0.88);
+            drawGlyphFlare(vw * 0.5, vh * 0.5, Math.round(lerp(3, 28, easeOutCubic(slit))), "255,255,255", 0.92);
           }
           const stormIn = smooth(0.015, 0.065, p);
           const asmProg = clamp((p - 0.06) / 0.08, 0, 1);
@@ -789,33 +839,33 @@
             }
           }
         } else if (p < 0.22) {
-          // ── Act 2: BLOOD-RED DEMON PDLS STARE PULL-BACK + HORROR CHROMATIC SPLIT ──
+          // ── Act 2: AUTHENTIC 4-POINT HD MATRIX LED XENON ICE-WHITE EYE AWAKENING ──
           const pullU = clamp((p - 0.14) / 0.08, 0, 1);
           const zoom = lerp(1.56, 1.00, easeOutCubic(pullU));
           const dw = vw * zoom, dh = vh * zoom;
           const snapPulse = Math.exp(-Math.pow((p - 0.148) / 0.009, 2)) + Math.exp(-Math.pow((p - 0.190) / 0.009, 2));
-          if (snapPulse > 0.2) {
-            ctx.globalAlpha = 0.34 * snapPulse;
-            ctx.drawImage(turnImages[0], (vw - dw) * 0.5 + pxShift - cellW * 6, (vh - dh) * 0.5 + pyShift, dw, dh);
+          if (snapPulse > 0.18) {
+            // Subtle high-speed optical ghost echo on ignition flash (pure silver-blue, NOT horror red)
             ctx.globalAlpha = 0.22 * snapPulse;
-            ctx.drawImage(turnImages[0], (vw - dw) * 0.5 + pxShift + cellW * 6, (vh - dh) * 0.5 + pyShift, dw, dh);
+            ctx.drawImage(turnImages[0], (vw - dw) * 0.5 + pxShift - cellW * 4, (vh - dh) * 0.5 + pyShift, dw, dh);
+            ctx.globalAlpha = 0.14 * snapPulse;
+            ctx.drawImage(turnImages[0], (vw - dw) * 0.5 + pxShift + cellW * 4, (vh - dh) * 0.5 + pyShift, dw, dh);
           }
           ctx.globalAlpha = 1;
           ctx.drawImage(turnImages[0], (vw - dw) * 0.5 + pxShift, (vh - dh) * 0.5 + pyShift, dw, dh);
-          drawHellfireEmbers(0.75, timeSec);
+          drawTunnelBokeh(0.55, timeSec);
 
           if (eyeOpen > 0.30) {
             const bA = (eyeOpen - 0.30) / 0.70;
             for (const eye of [EYE_L, EYE_R]) {
               const ex = vw * 0.5 + (eye.cx * cellW - vw * 0.5) * zoom + pxShift;
               const ey = vh * 0.5 + (eye.cy * cellH - vh * 0.5) * zoom + pyShift;
-              drawGlyphFlare(ex, ey, 56, "255,0,30", 0.96 * bA);
-              drawGlyphFlare(ex, ey, 18, "255,235,238", 0.88 * bA);
+              // Real HD Matrix LED anamorphic flare: wide sapphire-ice streak + blinding pure-white core
+              drawGlyphFlare(ex, ey, 78, "96,194,255", 0.94 * bA);
+              drawGlyphFlare(ex, ey, 32, "255,255,255", 1.0 * bA);
+              drawGlyphFlare(ex, ey - cellH * 2.2, 12, "180,228,255", 0.55 * bA);
+              drawGlyphFlare(ex, ey + cellH * 2.2, 12, "180,228,255", 0.55 * bA);
             }
-          }
-          if (Math.sin(timeSec * 19.0) > 0.72 || snapPulse > 0.3) {
-            drawLightningBolt(vw * 0.16, cellH * 3, vh * 0.42, Math.floor(timeSec * 14), 0.78);
-            drawLightningBolt(vw * 0.84, cellH * 3, vh * 0.42, Math.floor(timeSec * 14) + 5, 0.78);
           }
           drawEyelidBlink(eyeOpen, zoom, pxShift, pyShift);
         } else if (p < 0.44) {
@@ -935,7 +985,7 @@
             }
           }
 
-          // TRIPLE aggressive motion-echo + chromatic shockwave split on overdrive, pops & upshifts!
+          // TRIPLE aggressive motion-echo shutter trail on overdrive, upshifts & Sport Plus pops!
           const echo = (overdrive * 1.0 + shiftKick * 1.5 + rapPop * 1.1) * kIn;
           if (rapPop > 0.55 && (autoActive || downHeld)) triggerBackfireBang(rapPop);
           if (echo > 0.12) {
@@ -947,6 +997,9 @@
             ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx - cellW * 4, (vh - dh) * 0.5 + jy, dw, dh);
           }
 
+          // Viral overhead night-tunnel light strobes whipping across the sky above the roofline
+          drawOverheadTunnelLights(roadDist * 1.65, kIn * (0.72 + overdrive * 0.28), overdrive);
+
           if (kIn < 1) {
             ctx.globalAlpha = 1 - kIn;
             ctx.drawImage(turnImages[0], pxShift, pyShift, vw, vh);
@@ -954,11 +1007,7 @@
           ctx.globalAlpha = kIn;
           ctx.drawImage(imgSideRoad, (vw - dw) * 0.5 + jx, (vh - dh) * 0.5 + jy, dw, dh);
           ctx.globalAlpha = 1;
-          drawHellfireEmbers(kIn * 0.85, simTime);
-          if (rapPop > 0.48 || Math.sin(timeSec * 15.0) > 0.82) {
-            drawLightningBolt(vw * 0.22, cellH * 2, vh * 0.34, Math.floor(timeSec * 12), 0.72 * kIn);
-            drawLightningBolt(vw * 0.78, cellH * 2, vh * 0.36, Math.floor(timeSec * 12) + 9, 0.72 * kIn);
-          }
+          drawTunnelBokeh(kIn * 0.65, simTime);
 
           // Glowing red-hot carbon-ceramic brake rotors inside spinning wheels!
           if (runAmt > 0.08) {
@@ -976,30 +1025,38 @@
             }
           }
 
-          // Fierce nose Xenon flare + blazing electric crimson 911 taillight trail
-          drawGlyphFlare(vw * 0.5 + (24 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (62 * cellH - vh * 0.5) * pullScale + jy, 36, "220,242,255", 0.65 * kIn);
-          drawGlyphFlare(vw * 0.5 + (336 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (58 * cellH - vh * 0.5) * pullScale + jy, 64, "255,10,36", 0.94 * kIn);
-          drawMidnightRain(kIn * 0.88, 0.78 + overdrive * 0.65);
+          // Slicing forward HD Matrix Xenon beam + blazing electric Porsche Carmine-Red taillight trail
+          const noseX = vw * 0.5 + (24 * cellW - vw * 0.5) * pullScale + jx;
+          const noseY = vh * 0.5 + (62 * cellH - vh * 0.5) * pullScale + jy;
+          drawGlyphFlare(noseX - cellW * 28, noseY, 64, "96,196,255", 0.78 * kIn);
+          drawGlyphFlare(noseX - cellW * 10, noseY, 28, "255,255,255", 0.96 * kIn);
+          drawGlyphFlare(noseX - cellW * 38, noseY + cellH * 8, 42, "120,204,255", 0.28 * kIn);
+          drawGlyphFlare(vw * 0.5 + (336 * cellW - vw * 0.5) * pullScale + jx, vh * 0.5 + (58 * cellH - vh * 0.5) * pullScale + jy, 72, "255,14,38", 0.96 * kIn);
+          drawMidnightRain(kIn * 0.90, 0.85 + overdrive * 0.72);
 
-          // RAPPAPAPA ANTI-LAG EXHAUST FLAME JET (blasts hot white -> gold -> crimson straight back!)
+          // Authentic TITANIUM-BLUE -> AMBER -> WHITE exhaust overrun flame jet on PDK upshifts & pops!
           const exX = vw * 0.5 + (332 * cellW - vw * 0.5) * pullScale + jx;
           const exY = vh * 0.5 + (75 * cellH - vh * 0.5) * pullScale + jy;
           if (rapPop > 0.08) {
-            drawGlyphFlare(exX + cellW * 12, exY, Math.round(16 + rapPop * 24), "255,120,24", 0.92 * rapPop);
-            drawGlyphFlare(exX + cellW * 6, exY, Math.round(8 + rapPop * 14), "255,245,190", 0.96 * rapPop);
+            drawTitaniumFlame(exX + cellW * 12, exY, Math.round(14 + rapPop * 22), rapPop, 0.96);
           }
 
-          // Aggressive ---911--> white & blood-red speed blades strictly in sky & far bottom
+          // High-velocity ---911--> night tunnel blades (xenon white, ice-blue, sodium amber & carmine!)
           if (runAmt > 0.04) {
             ctx.font = `700 ${fontSize}px ${MONO}`;
             for (let i = 0; i < STREAKS.length; i++) {
               const st = STREAKS[i];
-              const headX = ((st.x + roadDist * st.spd * 0.38) % 1 + 1) % 1;
+              const headX = ((st.x + roadDist * st.spd * 0.42) % 1 + 1) % 1;
               const py = st.y * vh, x0 = headX * vw;
-              const seg = Math.max(5, Math.floor((st.len * (1 + overdrive * 0.6 + shiftKick * 0.3) * vw) / (cellW * 2.0)));
-              ctx.fillStyle = st.red ? `rgba(255,24,44,${(runAmt * 0.72).toFixed(2)})` : `rgba(232,242,255,${(runAmt * 0.44).toFixed(2)})`;
+              const seg = Math.max(5, Math.floor((st.len * (1 + overdrive * 0.65 + shiftKick * 0.35) * vw) / (cellW * 2.0)));
+              const col = st.kind === "ice" ? `rgba(116,204,255,${(runAmt * 0.62).toFixed(2)})`
+                : st.kind === "amber" ? `rgba(255,204,118,${(runAmt * 0.52).toFixed(2)})`
+                : st.kind === "red" ? `rgba(255,26,48,${(runAmt * 0.62).toFixed(2)})`
+                : `rgba(238,246,255,${(runAmt * 0.48).toFixed(2)})`;
+              ctx.fillStyle = col;
               for (let k = 0; k < seg; k++) {
                 const px = ((x0 - k * cellW * 2.0) % vw + vw) % vw;
+                if (py < cellH * 9 && px > vw * 0.28 && px < vw * 0.72) continue;
                 if (py > vh * 0.88 && px > vw * 0.78) continue;
                 const ch = st.hero911
                   ? (k === 0 ? ">" : k === 1 ? "1" : k === 2 ? "1" : k === 3 ? "9" : "-")
@@ -1007,14 +1064,16 @@
                 ctx.fillText(ch, px, py);
               }
             }
-            // Violent amber-to-crimson 911* exhaust backfire bursts!
+            // Titanium-blue & amber-white 911* exhaust overrun sparks!
             for (let i = 0; i < SPARKS.length; i++) {
               const sp = SPARKS[i];
-              const age = (sp.phase + roadDist * sp.spd * 0.30 + simTime * 0.14 * slowAmt) % 1;
-              const px = vw * 0.5 + ((330 + age * (36 + shiftKick * 16)) * cellW - vw * 0.5) * pullScale + jx;
+              const age = (sp.phase + roadDist * sp.spd * 0.32 + simTime * 0.14 * slowAmt) % 1;
+              const px = vw * 0.5 + ((330 + age * (38 + shiftKick * 18)) * cellW - vw * 0.5) * pullScale + jx;
               const py = vh * 0.5 + ((74 + sp.dy * age * (1 + shiftKick * 0.5)) * cellH - vh * 0.5) * pullScale + jy;
               if (px > vw) continue;
-              ctx.fillStyle = `rgba(255,${Math.floor(lerp(240, 24, age))},30,${((1 - age) * runAmt * 0.96).toFixed(2)})`;
+              ctx.fillStyle = age < 0.25 && i % 3 === 0
+                ? `rgba(88,184,255,${((1 - age) * runAmt * 0.92).toFixed(2)})`
+                : `rgba(255,${Math.floor(lerp(245, 72, age))},32,${((1 - age) * runAmt * 0.96).toFixed(2)})`;
               ctx.fillText(sp.ch, px, py);
             }
             for (let i = 0; i < SPRAY.length; i++) {
@@ -1027,6 +1086,8 @@
               ctx.fillText(sr.ch, px, py);
             }
           }
+          // Render GT3 RS Sport Plus Shift-Light Bar crisply ON TOP of sky speed blades
+          drawShiftLights(rpmPct, slowAmt, kIn * 0.96);
         } else if (p < 0.86) {
           // ── Act 4C: CLEAN, PHOTOREALISTIC 180° DEAD-REAR PORSCHE 911 ON WET NIGHT HIGHWAY ──
           // Zero clutter over bodywork! Actual Leica studio photo fidelity in 360×120 micro-ASCII!
@@ -1068,13 +1129,13 @@
             const halfW = lerp((132 / COLS) * cw, vw * 0.50, invZ);
             const a = fadeOut * smooth(0.08, 0.90, invZ);
 
-            ctx.fillStyle = `rgba(170, 190, 220, ${(a * 0.52).toFixed(2)})`;
+            ctx.fillStyle = `rgba(190, 214, 245, ${(a * 0.78).toFixed(2)})`;
             ctx.fillText("/", vpX - halfW, y);
             ctx.fillText("\\", vpX + halfW, y);
-            if (i % 3 === 0) {
-              ctx.fillStyle = `rgba(255, 38, 54, ${(a * 0.72).toFixed(2)})`;
-              ctx.fillText(".", vpX - halfW + cellW * 2, y);
-              ctx.fillText(".", vpX + halfW - cellW * 2, y);
+            if (i % 2 === 0) {
+              ctx.fillStyle = `rgba(255, 32, 52, ${(a * 0.88).toFixed(2)})`;
+              ctx.fillText("*", vpX - halfW + cellW * 2.2, y);
+              ctx.fillText("*", vpX + halfW - cellW * 2.2, y);
             }
             // Aggressive crimson-accented 911 center dashes strictly WELL BELOW the car reflection
             if (y > tireY + vh * 0.14 && i % 2 === 0) {
@@ -1114,29 +1175,37 @@
           }
           ctx.globalAlpha = 1;
 
-          // Fierce electric-crimson '911' LED lightbar flare aligned to EXACT row 54!
+          // Authentic receding night-tunnel overhead light ribs strictly ABOVE the roof!
+          for (let i = 0; i < 6; i++) {
+            const u = (i / 6 + chaseDist * 0.62) % 1;
+            const z = lerp(6.2, 1.0, u);
+            const invZ = 1.0 / z;
+            const ry = lerp(cy0 + (22 / ROWS) * ch, cellH * 4, invZ);
+            if (ry > cy0 + (26 / ROWS) * ch) continue;
+            const span = Math.round(lerp(18, 86, invZ));
+            const warm = i % 3 === 1;
+            drawGlyphFlare(vpX + jx, ry, span, warm ? "255,204,124" : "194,228,255", fadeOut * smooth(0.08, 0.78, invZ) * 0.52);
+          }
+          drawShiftLights(rpmPct, slowAmt, fadeOut * 0.88);
+
+          // Fierce electric Carmine-Red '911' Porsche LED lightbar flare aligned to EXACT row 54!
           const rapC = Math.pow(Math.max(0, Math.sin(timeSec * 22.0)), 6.0) * fadeOut;
           if (rapC > 0.55 && (autoActive || downHeld)) triggerBackfireBang(rapC);
-          drawHellfireEmbers(fadeOut * 0.92, simTime);
-          if (rapC > 0.35 || Math.sin(timeSec * 13.0) > 0.72) {
-            drawLightningBolt(vw * 0.13, cellH * 3, vh * 0.54, Math.floor(timeSec * 14), 0.86 * fadeOut);
-            drawLightningBolt(vw * 0.87, cellH * 3, vh * 0.54, Math.floor(timeSec * 14) + 7, 0.86 * fadeOut);
-          }
-          drawGlyphFlare(vpX + jx, lightY, Math.round(210 * chaseZoom), "255,0,30", 1.0 * fadeOut);
+          drawTunnelBokeh(fadeOut * 0.62, simTime);
+          drawGlyphFlare(vpX + jx, lightY, Math.round(210 * chaseZoom), "255,14,38", 1.0 * fadeOut);
           if (slowAmt > 0.25 || rapC > 0.40) {
             const scanX = vpX + Math.sin(timeSec * 5.2) * (80 / COLS) * cw;
-            drawGlyphFlare(scanX, lightY, 26, "255,245,248", Math.max(slowAmt, rapC) * 1.0 * fadeOut);
+            drawGlyphFlare(scanX, lightY, 28, "255,245,248", Math.max(slowAmt, rapC) * 1.0 * fadeOut);
           }
-          drawMidnightRain(fadeOut * 0.88, 0.22);
+          drawMidnightRain(fadeOut * 0.90, 0.22);
 
-          // TWIN MONSTER AFTERBURNER FLAME PLUMES BLASTING OUT BOTH OVAL EXHAUST PIPES!
+          // TWIN AUTHENTIC TITANIUM-BLUE -> AMBER -> WHITE OVERRUN AFTERBURNER FLAME PLUMES!
           for (const side of [-1, 1]) {
             const pipeX = vpX + side * (44 / COLS) * cw + jx;
             const pipeY = cy0 + (86 / ROWS) * ch;
             const jetLen = Math.round(22 + rapC * 38);
-            drawGlyphFlare(pipeX, pipeY, jetLen, "255,60,12", (0.78 + rapC * 0.22) * fadeOut);
-            drawGlyphFlare(pipeX, pipeY + cellH * 1.1, Math.round(jetLen * 0.72), "255,155,24", (0.72 + rapC * 0.28) * fadeOut);
-            drawGlyphFlare(pipeX, pipeY, Math.round(jetLen * 0.45), "255,250,210", (0.85 + rapC * 0.15) * fadeOut);
+            drawTitaniumFlame(pipeX, pipeY, jetLen, 0.86 + rapC * 0.14, fadeOut);
+            drawTitaniumFlame(pipeX, pipeY + cellH * 1.15, Math.round(jetLen * 0.68), 0.70 + rapC * 0.25, fadeOut);
           }
           for (let i = 0; i < SPARKS.length; i++) {
             const sp = SPARKS[i];
@@ -1144,7 +1213,9 @@
             const side = i % 2 === 0 ? -1 : 1;
             const px = vpX + side * ((44 / COLS) * cw + age * vw * 0.12) + sp.dy * 5.5 * age + jx;
             const py = cy0 + (86 / ROWS) * ch + age * vh * 0.22;
-            ctx.fillStyle = `rgba(255,${Math.floor(lerp(252, 8, age))},18,${((1 - age) * fadeOut * 1.0).toFixed(2)})`;
+            ctx.fillStyle = age < 0.26 && i % 3 === 0
+              ? `rgba(88,184,255,${((1 - age) * fadeOut * 0.94).toFixed(2)})`
+              : `rgba(255,${Math.floor(lerp(248, 48, age))},22,${((1 - age) * fadeOut * 1.0).toFixed(2)})`;
             ctx.fillText(sp.ch, px, py);
           }
         } else {
@@ -1175,14 +1246,12 @@
               ctx.fillText(d.ch, dx, dy);
             }
           }
-          drawHellfireEmbers(k * 0.88, timeSec);
-          if (Math.sin(timeSec * 14.0) > 0.72) {
-            drawLightningBolt(vw * 0.10, cellH * 2, vh * 0.48, Math.floor(timeSec * 12), 0.78 * k);
-            drawLightningBolt(vw * 0.90, cellH * 2, vh * 0.48, Math.floor(timeSec * 12) + 3, 0.78 * k);
-          }
+          drawTunnelBokeh(k * 0.48, timeSec);
           const glintX = vw * (0.28 + ((timeSec * 0.28) % 1) * 0.44);
-          drawGlyphFlare(glintX, vh * 0.57, 48, "255,0,30", 0.82 * k);
-          drawGlyphFlare(vw - glintX, vh * 0.57, 24, "255,235,238", 0.56 * k);
+          drawGlyphFlare(glintX, vh * 0.72, 56, "104,196,255", 0.82 * k);
+          drawGlyphFlare(vw - glintX, vh * 0.72, 28, "255,255,255", 0.70 * k);
+          // Subtle crimson accent line directly under 911 badge (Porsche Motorsport editorial feel)
+          drawGlyphFlare(vw * 0.5, vh * 0.75, 36, "255,20,42", 0.62 * k);
         }
 
         drawMinimalFrame(p, slowAmt, rpmPct);
