@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.0] - 2026-12-31
+
+### Added
+- **Sobel-Lite Optical Rim Sharpening (`bakeFrame`):** Real-time edge-gradient boost carves sharper Porsche fender creases, roof flylines, louvers, mirrors, hood ducts, and diffuser fins across all `360 × 120` micro-ASCII angles.
+- **Caliper Shutter & Spiral Vortex Ignition (Act 1):** Pure-symbol `[` `]` caliper shutter opens into a swirling Z-depth `911` vortex assembling into the front GT3 RS.
+- **Breathing Monochrome Optics & Needle Glints (Act 2):** Subtle breathing zoom plus pure-white vertical optical needle glints pulsing in sync with the HD Matrix LED double-blink (zero red/blue tint on front headlights).
+- **Double Counter-Rotating Showroom Turntable (Act 3):** Added an inner counter-rotating degree ring, black-glass base floor reflection, and overhead Stuttgart softbox light sweep.
+- **Forward Headlight Cone & PDK Upshift Punch (Act 4A/4B):** Added wet-asphalt forward headlight cone rays ahead of the bumper and an ultra-brief optical shutter flash at peak PDK upshifts (`p = 0.51, 0.58, 0.65`).
+- **Wet-Asphalt Lightbar Mirror & Asymmetric Flat-6 Exhaust Plumes (Act 4C):** Rippling crimson LED lightbar reflection smeared onto the wet highway beneath the widebody tires, paired with asymmetric left/right fiery spark-colored (`white -> gold-amber -> orange-red`) exhaust overrun plumes.
+- **Brushed-Platinum Title Sweep & Expanding Framing Bars (Act 5):** Diagonal white specular sweep gliding across `RAVICHANDRAA` with expanding monochrome/crimson editorial framing bars cleanly beneath `911`.
+
 ## [4.1.1] - 2026-12-31
 
 ### Changed
